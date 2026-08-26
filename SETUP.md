@@ -80,7 +80,8 @@ Sign into Google Cloud as **pestcontrolsales@gmail.com** (the account that owns 
    - `youtube.readonly`
    - `yt-analytics.readonly`
    - `gmail.readonly`
-6. Do **not** enable `gmail.send` or YouTube upload until the CRM has an explicit “you click send/publish” step.
+   - `gmail.compose` (creates **drafts** in Gmail when we wire OAuth later)
+6. Do **not** enable `gmail.send`. The CRM may write drafts. Sending stays off until you explicitly authorize it in a later add-on, and even then it will require a click from you.
 
 ### Three mailboxes
 
@@ -88,17 +89,26 @@ Google OAuth is **one Google user per login**. Connect them one at a time and ke
 
 | Mailbox | Role |
 |---------|------|
+| `pestandlawnginja@gmail.com` | Primary creator / brand inbox (default for drafts) |
 | `pestcontrolsales@gmail.com` | YouTube owner + sales inbox |
-| `pestandlawnginja@gmail.com` | Channel / brand inbox |
 | `jared@lawnmastersacademy.com` | Academy inbox (track only; not Academy website) |
 
 When the consent screen opens, switch Google account before you click Allow.
 
 YouTube Analytics (CTR, impressions) is **not** available from a public scrape. It requires this OAuth. Until tokens exist, use YouTube Studio CSV import on the Analytics tab.
 
+## Instagram (@ginjahq)
+
+Account: **ginjahq**, run through Facebook login **allgreenkoz@gmail.com**.
+
+v1 is paste-and-draft only. Do not install unofficial Instagram scrapers or session stealers.
+
+When you want live DMs later: Meta Business / Instagram Messaging API on a Facebook Page you own, **read + draft** first. The CRM still will not send a DM until you authorize it.
+
 ## Safety rules this CRM follows
 
-- Nothing auto-sends email
+- Nothing auto-sends email. Drafts can be written in the CRM and copied into Gmail. Marking “sent” requires typing AUTHORIZE SEND on the Today tab.
+- Nothing auto-sends Instagram DMs. Copy the draft into Instagram yourself.
 - Nothing auto-publishes to YouTube or Amazon
 - Email “fit” is a suggestion for a yard-care channel, not legal advice
 - Secrets stay in `.env` and `tokens/`, never in git
@@ -108,5 +118,7 @@ YouTube Analytics (CTR, impressions) is **not** available from a public scrape. 
 1. Open `index.html`
 2. Today tab → set channel name
 3. Drop a Studio CSV on Analytics
-4. Track Amazon deals (who / when / installed / filmed / published)
+4. Track **Projects** (contact email, arrival, due, stage) and **Invoices** (print or draft email; no auto-send)
+5. Drop an invoice CSV/JSON or paste payment terms on Invoices — Drive is not connected yet
 5. Paste pitches on Email; reply in Gmail yourself
+6. Paste Instagram DMs on Instagram; reply in the Instagram app yourself

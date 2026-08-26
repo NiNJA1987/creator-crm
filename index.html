@@ -127,20 +127,49 @@
   <header>
     <div>
       <h1>Creator CRM</h1>
-      <p>Local secretary for YouTube + Amazon influencer — nothing sends or publishes</p>
+      <p>Local secretary for YouTube, email, Instagram DMs, and Amazon — drafts only; nothing sends until you authorize it</p>
     </div>
     <nav id="nav"></nav>
   </header>
   <main id="app"></main>
   <script>
     const KEY = "creator-crm-v1";
-    const VIEWS = ["Today", "YouTube", "Analytics", "Email", "Amazon", "Shorts", "Help"];
+    const VIEWS = ["Today", "Inbox", "YouTube", "Analytics", "Email", "Instagram", "Projects", "Invoices", "Shorts", "Help"];
     const VIDEO_STAGES = ["Idea", "Script", "Film", "Edit", "Publish", "Done"];
     const EMAIL_STATUSES = ["New", "Reviewing", "Reply", "Opportunity", "Pass", "Archive"];
-    const AMAZON_STAGES = ["Received", "Installed", "Filmed", "Published", "Pass"];
+    const PROJECT_STAGES = ["Arrived", "Testing", "Filming", "Editing", "Published", "Pass"];
+    const PROJECT_TYPES = ["Amazon", "Brand", "Other"];
+    const INVOICE_STATUSES = ["Draft", "Ready", "Marked sent", "Paid"];
+    const MAILBOXES = [
+      "pestandlawnginja@gmail.com",
+      "pestcontrolsales@gmail.com",
+      "jared@lawnmastersacademy.com"
+    ];
+    const PRIMARY_MAILBOX = "pestandlawnginja@gmail.com";
+    const DEFAULT_INVOICE_WIRE = [
+      "Small Ideas LLC",
+      "1762 N 280 W",
+      "Orem UT 84057",
+      "JPMorgan Chase Bank, N.A",
+      "Bank Address: 270 Park Avenue, New York, NY 10017",
+      "account number: 903613351",
+      "routing number: 124001545",
+      "International routing Number : 021000021",
+      "Chase Swift Code is CHASUS33"
+    ].join("\n");
+    const IG_HANDLE = "ginjahq";
+    const IG_FACEBOOK_LOGIN = "allgreenkoz@gmail.com";
+    const DRAFT_STATUSES = ["Draft", "Copied to clipboard", "Opened in mail app", "Sent in Gmail"];
 
     let db = load();
     let view = "Today";
+    let composeForId = null;
+    let composeDraftId = null;
+    let composeIgId = null;
+    let composeIgDraftId = null;
+    let selectedProjectId = null;
+    let selectedInvoiceId = null;
+    let selectedVideoId = null;
 
     function uid() {
       return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
@@ -151,23 +180,155 @@
     function load() {
       try {
         const raw = localStorage.getItem(KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return migrateDb(JSON.parse(raw));
       } catch (e) {}
       return emptyDb();
     }
     function emptyDb() {
-      return {
-        settings: { channelName: "Yard care channel", channelUrl: "" },
+      return migrateDb({
+        settings: {
+          channelName: "Pest and Lawn Ginja",
+          channelUrl: "https://youtube.com/pestandlawnginja",
+          sendAuthorized: false,
+          defaultMailbox: PRIMARY_MAILBOX,
+          instagramHandle: IG_HANDLE,
+          instagramFacebookLogin: IG_FACEBOOK_LOGIN,
+          invoiceFromName: "Pest and Lawn Ginja",
+          invoiceFromEmail: PRIMARY_MAILBOX,
+          invoiceAddress: "1762 N 280 W\nOrem, UT 84057",
+          invoicePhone: "435.222.5296",
+          invoiceLegalName: "Small Ideas LLC",
+          invoicePaypal: "paypal.me/PLGinja",
+          invoiceVenmo: "venmo.com/u/PLGinja",
+          invoiceTerms: "Payment is due within 30 days",
+          invoiceWire: DEFAULT_INVOICE_WIRE,
+          invoicePaymentNote: "",
+          invoiceNextNumber: 104236,
+          invoiceTaxRate: 0,
+          gmailAccount: PRIMARY_MAILBOX,
+          youtubeGoogleAccount: "pestcontrolsales@gmail.com"
+        },
         videos: [],
         emails: [],
+        drafts: [],
+        instagram: [],
+        igDrafts: [],
+        projects: [],
+        invoices: [],
         amazon: [],
         shorts: [],
         analytics: [],
         ideas: []
-      };
+      });
+    }
+    function migrateDb(data) {
+      if (!data.settings) data.settings = {};
+      if (data.settings.sendAuthorized !== true) data.settings.sendAuthorized = false;
+      if (!data.settings.defaultMailbox || data.settings.defaultMailbox === "pestcontrolsales@gmail.com") {
+        data.settings.defaultMailbox = PRIMARY_MAILBOX;
+      }
+      if (!data.settings.channelName) data.settings.channelName = "Pest and Lawn Ginja";
+      if (!data.settings.instagramHandle) data.settings.instagramHandle = IG_HANDLE;
+      if (!data.settings.instagramFacebookLogin) data.settings.instagramFacebookLogin = IG_FACEBOOK_LOGIN;
+      if (!Array.isArray(data.drafts)) data.drafts = [];
+      if (!Array.isArray(data.emails)) data.emails = [];
+      if (!Array.isArray(data.instagram)) data.instagram = [];
+      if (!data.settings.invoiceFromName) data.settings.invoiceFromName = "Pest and Lawn Ginja";
+      if (!data.settings.invoiceFromEmail) data.settings.invoiceFromEmail = PRIMARY_MAILBOX;
+      if (!data.settings.invoiceAddress) data.settings.invoiceAddress = "1762 N 280 W\nOrem, UT 84057";
+      if (!data.settings.invoicePhone) data.settings.invoicePhone = "435.222.5296";
+      if (!data.settings.invoiceLegalName) data.settings.invoiceLegalName = "Small Ideas LLC";
+      if (!data.settings.invoicePaypal) data.settings.invoicePaypal = "paypal.me/PLGinja";
+      if (!data.settings.invoiceVenmo) data.settings.invoiceVenmo = "venmo.com/u/PLGinja";
+      if (!data.settings.invoiceTerms) data.settings.invoiceTerms = "Payment is due within 30 days";
+      if (!String(data.settings.invoiceWire || "").trim()) data.settings.invoiceWire = DEFAULT_INVOICE_WIRE;
+      if (data.settings.invoicePaymentNote == null) data.settings.invoicePaymentNote = "";
+      if (!data.settings.invoiceNextNumber || Number(data.settings.invoiceNextNumber) < 1000) {
+        data.settings.invoiceNextNumber = 104236;
+      }
+      if (data.settings.invoiceTaxRate == null) data.settings.invoiceTaxRate = 0;
+      if (!data.settings.gmailAccount) data.settings.gmailAccount = PRIMARY_MAILBOX;
+      if (!data.settings.youtubeGoogleAccount) data.settings.youtubeGoogleAccount = "pestcontrolsales@gmail.com";
+      if (!Array.isArray(data.projects)) data.projects = [];
+      if (!Array.isArray(data.invoices)) data.invoices = [];
+      if (Array.isArray(data.amazon) && data.amazon.length) {
+        data.amazon.forEach(d => {
+          if (data.projects.some(p => p.id === d.id)) return;
+          data.projects.push({
+            id: d.id,
+            type: "Amazon",
+            projectName: d.product || "Untitled project",
+            productName: d.product || "",
+            company: d.sender || "",
+            contactEmail: "",
+            arrivedAt: d.receivedAt || "",
+            dueAt: "",
+            stage: ({ Received: "Arrived", Installed: "Testing", Filmed: "Filming", Published: "Published", Pass: "Pass" })[d.stage] || "Arrived",
+            notes: d.notes || "",
+            followUps: []
+          });
+        });
+        data.amazon = [];
+      }
+      data.projects.forEach(p => {
+        if (!Array.isArray(p.followUps)) p.followUps = [];
+        if (!p.stage) p.stage = "Arrived";
+      });
+      return data;
     }
     function save() {
       localStorage.setItem(KEY, JSON.stringify(db));
+      persistToDisk();
+    }
+    function persistToDisk() {
+      if (!location.protocol.startsWith("http")) return;
+      fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(db) }).catch(() => {});
+    }
+    async function hydrateFromDisk() {
+      if (!location.protocol.startsWith("http")) return;
+      if (localStorage.getItem(KEY)) return;
+      try {
+        const r = await fetch("/api/backup");
+        if (!r.ok) return;
+        db = migrateDb(await r.json());
+        localStorage.setItem(KEY, JSON.stringify(db));
+        render();
+      } catch (e) {}
+    }
+    function mergeGmailIntoBoard(messages) {
+      (messages || []).forEach(m => {
+        if (db.emails.some(e => e.gmailId === m.id)) return;
+        const fit = fitEmail(m.subject || "", m.snippet || "");
+        db.emails.unshift({
+          id: uid(),
+          gmailId: m.id,
+          from: m.from,
+          subject: m.subject,
+          body: m.snippet || "",
+          status: "New",
+          fit: fit.fit,
+          reason: fit.reason + " (pulled from Gmail, read-only)",
+          receivedAt: (m.date && !isNaN(Date.parse(m.date))) ? new Date(m.date).toISOString().slice(0, 10) : todayISO()
+        });
+      });
+    }
+    function mergeYoutubeAnalytics(rows) {
+      const byId = new Map((db.analytics || []).map(r => [String(r.id), r]));
+      (rows || []).forEach(r => {
+        const prev = byId.get(String(r.id)) || {};
+        byId.set(String(r.id), { ...prev, ...r });
+      });
+      db.analytics = [...byId.values()];
+      generateIdeasFromWinners();
+    }
+    function addInvoiceUnpaidFollowUp(inv) {
+      if (!inv || !inv.projectId || inv.status === "Paid" || inv.status === "Draft") return;
+      const p = db.projects.find(x => x.id === inv.projectId);
+      if (!p) return;
+      const note = "Invoice #" + inv.number + " unpaid";
+      p.followUps = p.followUps || [];
+      if (p.followUps.some(f => f.note === note && f.status !== "Done")) return;
+      p.followUps.push({ id: uid(), date: inv.dueAt || addDaysISO(todayISO(), 7), note, status: "Due", auto: true });
     }
     function downloadBackup() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
@@ -288,6 +449,194 @@
       const x = n <= 1 ? n * 100 : n;
       return x.toFixed(1) + "%";
     }
+    function money(n) {
+      const x = Number(n);
+      if (!isFinite(x)) return "$0.00";
+      return x.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    }
+    function nextInvoiceNumber() {
+      const n = Number(db.settings.invoiceNextNumber) || 104236;
+      return String(n);
+    }
+    function addDaysISO(iso, days) {
+      const d = new Date((iso || todayISO()) + "T12:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function lineTotal(li) {
+      return Number(li.qty || 0) * Number(li.unitPrice || 0);
+    }
+    function invoiceSubtotal(inv) {
+      if (inv && inv.lineItems && inv.lineItems.length) {
+        return inv.lineItems.reduce((s, li) => s + lineTotal(li), 0);
+      }
+      return Number(inv && inv.amount ? inv.amount : 0);
+    }
+    function invoiceTaxAmount(inv) {
+      const rate = Number(inv && inv.taxRate != null ? inv.taxRate : (db.settings.invoiceTaxRate || 0)) || 0;
+      return invoiceSubtotal(inv) * (rate / 100);
+    }
+    function invoiceTotal(inv) {
+      return invoiceSubtotal(inv) + invoiceTaxAmount(inv);
+    }
+    function invoiceWireText() {
+      return String((db.settings && db.settings.invoiceWire) || "").trim() || DEFAULT_INVOICE_WIRE;
+    }
+    function invoicePaymentHtml(inv) {
+      const total = money(invoiceTotal(inv));
+      return `<p class="tot">The Amount Payable &nbsp; Total &nbsp; <strong>${total}</strong></p>
+          <p><strong>wire transfer info:</strong><br><pre>${esc(invoiceWireText())}</pre></p>
+          <p>Paypal and Venmo Friendly<br>${esc(db.settings.invoicePaypal || "paypal.me/PLGinja")}<br>${esc(db.settings.invoiceVenmo || "venmo.com/u/PLGinja")}</p>`;
+    }
+    function invoicePaymentEmailBlock(inv) {
+      return "Amount payable: " + money(invoiceTotal(inv)) + "\n\nwire transfer info:\n" + invoiceWireText() + "\n\nPaypal and Venmo Friendly\n" + (db.settings.invoicePaypal || "paypal.me/PLGinja") + "\n" + (db.settings.invoiceVenmo || "venmo.com/u/PLGinja");
+    }
+    const SPEC_SOURCES = ["Unverified", "Manufacturer site", "Amazon listing", "Ginja veto"];
+    const SCRIPT_MODES = ["Educational", "Sponsored robot"];
+    const INVOICE_PAY_FORMS = ["wire to chase", "PayPal", "Venmo", "check", "Ramp / client portal", "other"];
+    function specLines(specs) {
+      const rows = (specs || []).filter(s => (s.name || "").trim());
+      if (!rows.length) {
+        return "[NO SPECS YET — paste only from the manufacturer site or the Amazon listing. Do not guess. Leave blank until you have the URL.]\nSpec | Value | Source | URL | Ginja veto?\n";
+      }
+      return rows.map(s => {
+        const src = s.source || "Unverified";
+        const veto = s.source === "Ginja veto" ? " GINJA VETO (overrides claim)" : "";
+        const warn = (src === "Unverified") ? " UNVERIFIED — do not say this on camera until Manufacturer site or Amazon listing is pasted." : "";
+        return "- " + (s.name || "") + ": " + (s.value || "[blank]") + " [" + src + "]" + (s.url ? " " + s.url : "") + veto + warn;
+      }).join("\n");
+    }
+    function hookFromTitle(title, investigation) {
+      const q = (investigation || title || "").replace(/\s+/g, " ").trim();
+      if (!q) return "Should you do this? Most of the internet will say definitely not. We're about to find out.";
+      const lower = q.replace(/[.!?]+$/g, "");
+      if (/^should you /i.test(lower)) return lower + "? Most of the internet will say definitely not. We're about to find out.";
+      return "Should you " + lower.replace(/^i /i, "").replace(/was i wrong to do that/i, "").replace(/\?+$/, "").trim() + "? Most of the internet will say definitely not. We're about to find out.";
+    }
+    function proposeTitles(investigation, product, sponsored) {
+      const topic = (investigation || product || "this").replace(/\?+$/, "").trim();
+      if (sponsored) {
+        return [
+          "STOP! Don't Buy a " + (product || "Robot Mower") + " Until You Watch This",
+          "I've Mowed Lawns for 20 Years. This Robot Just Fired Me.",
+          "They asked for the test. You be the judge. (" + topic + ")"
+        ];
+      }
+      return [
+        "I " + topic + "... was I wrong to do that?",
+        "Should you " + topic + "? Most of the internet says no.",
+        topic.charAt(0).toUpperCase() + topic.slice(1) + " — we're about to find out"
+      ];
+    }
+    function ginjaScriptTemplate(opts) {
+      const title = (opts && opts.title) || "";
+      const product = (opts && opts.product) || "";
+      const sponsor = (opts && opts.sponsor) || "";
+      const sponsored = !!(opts && opts.sponsored);
+      const investigation = (opts && opts.investigation) || title;
+      const hook = (opts && opts.hook) || hookFromTitle(title, investigation);
+      const specs = specLines(opts && opts.specs);
+      const close = "Until next time, this is the Pest and Lawn Ginja — we're slayin' lawns.";
+      if (sponsored) {
+        return [
+          "MODE: Sponsored robot (Ginja Bible)",
+          "ORDER: 1) Title  2) Hook  3) CLIP 1 engage  4) Specs only from manufacturer site or Amazon  5) Test  6) Earned conclusion",
+          "BALANCE: 80–90% educational / 10% comedy (observation, not a punchline)",
+          "VOICE: Ginja talking to a friend. Not a salesman.",
+          "",
+          "INVESTIGATION: " + investigation,
+          "TITLE (CTR + curiosity — lock this before writing CLIP 1): " + title,
+          "ALT TITLES:",
+          (opts && opts.alts) || proposeTitles(investigation, product || sponsor, true).map(t => "- " + t).join("\n"),
+          "THUMBNAIL: visual of the title, not a separate story",
+          "",
+          "CLIP 1 — HOOK / ENGAGE (first sentence expands the title)",
+          hook,
+          "Show the machine doing the thing that made someone click. Then: " + (sponsor || "the brand") + " sponsored this test by donating the machine. They asked for the test. You be the judge. Let's get to the unboxing.",
+          "",
+          "CLIP 2 — WHAT IT IS (teach, then test)",
+          "If you're not familiar with robot mowers, they mow programmed areas of your yard so you don't have to. If they run low on battery, they take themselves back to the charger, recharge, then resume.",
+          product ? ("Product under test: " + product) : "",
+          "",
+          "CLIP 3 — MANUFACTURER CLAIMS (not Ginja facts until verified)",
+          specs,
+          "Say these as claims. Separate: manufacturer claim vs what we measured vs Ginja veto.",
+          "",
+          "CLIP 4 — THE TEST",
+          "Setup. Same test as comparable machines. Show failures and strengths. Do not start with the answer.",
+          "",
+          "CLIP 5 — HUMOR (optional, one beat, after information)",
+          "[Observation from the test — keep it short. Do not delay the reason they clicked.]",
+          "",
+          "CLIP 6 — CONCLUSION (earned)",
+          "They asked for the test. You be the judge. Did it meet the claims? Tell me in the comments.",
+          "As per the usual, if you have questions, comments, or concerns, hit me up below. " + close,
+          "",
+          "PINNED COMMENT: models + links from manufacturer or Amazon only"
+        ].filter(x => x !== undefined).join("\n");
+      }
+      return [
+        "MODE: Educational / informational (Ginja Bible)",
+        "ORDER: 1) Title  2) Thumbnail  3) Hook as first sentence  4) Teach through the investigation  5) Evidence  6) Earned close",
+        "BALANCE: 80–90% useful information / 10% humor that comes from the moment",
+        "VOICE: Ginja. Contractions. Friend beside you. Never corporate.",
+        "SPECS: manufacturer website or Amazon listing only. Ginja can veto a number — mark it.",
+        "",
+        "INVESTIGATION (one question): " + investigation,
+        "TITLE (CTR + makes them open it): " + title,
+        "Example pattern: I dethatched this newly sodded lawn.... was I wrong to do that?",
+        "ALT TITLES:",
+        (opts && opts.alts) || proposeTitles(investigation, product, false).map(t => "- " + t).join("\n"),
+        "THUMBNAIL: the picture of that title",
+        "",
+        "CLIP 1 — HOOK (first sentence of the video)",
+        hook,
+        "Example: Should you dethatch a newly sodded lawn? Most of the internet will say definitely not. We're about to find out.",
+        "",
+        "CLIP 2 — WHY THIS MATTERS (teach)",
+        "Front-load enough that they know they clicked the right video. Do not dump a lecture. Discover with them.",
+        "",
+        "CLIP 3 — THE TEST / WALKTHROUGH",
+        "Every scene moves the investigation forward. If it doesn't, cut it.",
+        "",
+        "CLIP 4 — SPECS / NUMBERS (only verified)",
+        specs,
+        "",
+        "CLIP 5 — HUMOR (one observation, ~10%)",
+        "[Only if it is already happening in the test.]",
+        "",
+        "CLIP 6 — CLOSE",
+        "Let them arrive at the conclusion with you. " + close,
+        "",
+        "SOURCES: manufacturer URL or Amazon listing URL for every number. University / extension only if you cite it like the spring fertilizer script."
+      ].join("\n");
+    }
+    const SCRIPT_JOBS = [
+      { title: "STOP! Don't Buy a Navimow Until You Watch This. (i2 vs H2 vs X4)", brand: "Navimow", sponsored: true },
+      { title: "I Think I Finally Found the Robot Mower Everyone Wants", brand: "WORX", product: "Landroid Vision Cloud 4WD", sponsored: true },
+      { title: "I've Mowed Lawns for 20 Years. This Robot Just Fired Me.", brand: "ECOVACS", product: "GOAT A3000 LiDAR PRO", sponsored: true },
+      { title: "This Robot Mower Was Only $999", brand: "Greenworks", product: "AiMowbot C20", sponsored: true },
+      { title: "Ecovacs GOAT O1000 vs A2500 vs A3000", brand: "ECOVACS", sponsored: true },
+      { title: "This Robot Mower Never Turns Around", brand: "TerraMow", product: "TerraMow X AWD", sponsored: true },
+      { title: "WORX Landroid 2WD", brand: "WORX", sponsored: true },
+      { title: "Which Navimow Should You Buy? i1 vs i2", brand: "Navimow", sponsored: true },
+      { title: "Dreame vs Navimow: Which Robot Mower Is Better?", brand: "Dreame / Navimow", sponsored: true },
+      { title: "Oasa R1 Scam? $16.3M Raised-Almost No One Got a Mower", brand: "Oasa", sponsored: false },
+      { title: "This Yardcare Robot Replaces 3 Machines | Yarbo M Series", brand: "Yarbo", sponsored: true },
+      { title: "You're Ruining Your Lawn Right Now - Early Spring Mistakes", brand: "Aiper", sponsored: true },
+      { title: "Do This Now! Spring Applications Gone Wrong", brand: "", sponsored: false }
+    ];
+    const IN_PROCESS_JOBS = [
+      { projectName: "Lymow dedicated", company: "Lymow", amount: 3500, stage: "Arrived", notes: "From 2026 invoice generator — in process" },
+      { projectName: "Aiper 3 months later review", company: "Aiper", amount: 3500, stage: "Arrived", notes: "From 2026 invoice generator — in process" },
+      { projectName: "Navimow X4", company: "Navimow", amount: 3000, stage: "Arrived", notes: "From 2026 invoice generator — due in June note" },
+      { projectName: "ECOVACS A3000 3 months later", company: "ECOVACS", amount: 3500, stage: "Arrived", notes: "From 2026 invoice generator — in process" },
+      { projectName: "BaldrTherm through Rainpoint", company: "Rainpoint", amount: 1500, stage: "Arrived", notes: "From 2026 invoice generator" },
+      { projectName: "ECOVACS GOAT A2500", company: "ECOVACS", amount: 3500, stage: "Arrived", notes: "From 2026 invoice generator — in process" },
+      { projectName: "ECOVACS GOAT A1000 / O1000", company: "ECOVACS", amount: 3500, stage: "Arrived", notes: "From 2026 invoice generator — in process" },
+      { projectName: "Mowrator", company: "Mowrator", amount: 2500, stage: "Arrived", notes: "Waiting on charge station. They paid half ($1,250)." },
+      { projectName: "UBHome", company: "UBHome", amount: 3500, stage: "Arrived", notes: "Waiting on product — outstanding contract" }
+    ];
     function daysAgo(iso) {
       if (!iso) return null;
       const d = (Date.now() - new Date(iso).getTime()) / 86400000;
@@ -301,22 +650,207 @@
       if (good.some(w => t.includes(w))) return { fit: "Good", reason: "Mentions yard/lawn topics that match the channel." };
       return { fit: "Maybe", reason: "Not clearly yard care — read before spending time." };
     }
+    function suggestDraft(email) {
+      const channel = db.settings.channelName || "Pest and Lawn Ginja";
+      const sub = email.subject || "";
+      if (email.fit === "No") {
+        return {
+          subject: "Re: " + sub,
+          body: "Hi,\n\nThanks for reaching out. This isn't a fit for " + channel + " right now.\n\nBest,\nJared"
+        };
+      }
+      if (email.fit === "Good") {
+        return {
+          subject: "Re: " + sub,
+          body: "Hi,\n\nThanks for the note — this looks relevant to " + channel + " (yard / lawn care). I want to review the offer before we go further.\n\nCould you send: what the product is, the deliverable you want, timeline, and compensation?\n\nI am logging this as a draft only; nothing is sent until I approve it.\n\nBest,\nJared"
+        };
+      }
+      return {
+        subject: "Re: " + sub,
+        body: "Hi,\n\nThanks for reaching out. I am reviewing whether this is a fit for " + channel + ".\n\nCould you clarify the product, audience, and what you need from a video?\n\nBest,\nJared"
+      };
+    }
+    function suggestIgDraft(msg) {
+      const handle = db.settings.instagramHandle || IG_HANDLE;
+      if (msg.fit === "No") {
+        return "Thanks for the message. Not a fit for @" + handle + " right now.";
+      }
+      if (msg.fit === "Good") {
+        return "Thanks for reaching out to @" + handle + ". This looks relevant to Pest and Lawn Ginja. Can you send the product, what you want in a video, timeline, and compensation? I am drafting this here — I will send from Instagram myself.";
+      }
+      return "Thanks for the DM. I am checking whether this is a fit for @" + handle + ". What should I know about the collab?";
+    }
+    const STAGE_FOLLOW = {
+      Arrived: { days: 3, note: "Product arrived — start testing / confirm timeline" },
+      Testing: { days: 4, note: "Testing — next is filming" },
+      Filming: { days: 3, note: "Filmed — next is editing" },
+      Editing: { days: 3, note: "Editing — publish then invoice" },
+      Published: { days: 2, note: "Published — send invoice if unpaid" }
+    };
+    function addStageFollowUp(project, stage) {
+      const rule = STAGE_FOLLOW[stage];
+      if (!rule || !project) return;
+      project.followUps = project.followUps || [];
+      const note = rule.note;
+      if (project.followUps.some(f => f.note === note && f.status !== "Done")) return;
+      project.followUps.push({ id: uid(), date: addDaysISO(todayISO(), rule.days), note, status: "Due", auto: true });
+    }
+    function fitRank(fit) {
+      return fit === "Good" ? 0 : fit === "No" ? 2 : 1;
+    }
+    function opportunityInbox() {
+      const rows = [];
+      (db.emails || []).forEach(e => {
+        rows.push({
+          id: e.id, source: "Email", go: "Email",
+          from: e.from, title: e.subject || "(no subject)", body: e.body || "",
+          fit: e.fit || "Maybe", status: e.status, due: e.receivedAt || "",
+          tone: e.fit === "Good" ? "good" : e.fit === "No" ? "bad" : "warn"
+        });
+      });
+      (db.instagram || []).forEach(m => {
+        rows.push({
+          id: m.id, source: "Instagram", go: "Instagram",
+          from: m.from, title: (m.body || "").slice(0, 80) || "DM", body: m.body || "",
+          fit: m.fit || "Maybe", status: m.status, due: m.receivedAt || "",
+          tone: m.fit === "Good" ? "good" : m.fit === "No" ? "bad" : "warn"
+        });
+      });
+      (db.projects || []).forEach(p => {
+        (p.followUps || []).filter(f => f.status !== "Done").forEach(f => {
+          rows.push({
+            id: f.id, source: "Follow-up", go: "Projects", projectId: p.id,
+            from: p.contactEmail || p.company, title: p.projectName,
+            body: f.note || "", fit: "Good", status: f.status, due: f.date || "",
+            tone: (daysAgo(f.date) != null && daysAgo(f.date) >= 0) ? "bad" : "warn"
+          });
+        });
+      });
+      rows.sort((a, b) => {
+        const dueCmp = (a.due || "9999").localeCompare(b.due || "9999");
+        if (dueCmp) return dueCmp;
+        return fitRank(a.fit) - fitRank(b.fit);
+      });
+      return rows;
+    }
+    function weeklyDigestText() {
+      const lines = ["Weekly secretary — Pest and Lawn Ginja", todayISO(), ""];
+      const overdue = (db.projects || []).filter(p => p.dueAt && daysAgo(p.dueAt) >= 0 && p.stage !== "Published" && p.stage !== "Pass");
+      const unpaid = (db.invoices || []).filter(i => i.status !== "Paid");
+      const stuck = (db.videos || []).filter(v => v.stage === "Script" && v.priority === "High");
+      const dms = (db.instagram || []).filter(m => m.status === "New");
+      const mail = (db.emails || []).filter(e => e.status === "New");
+      lines.push("Overdue projects: " + overdue.length);
+      overdue.forEach(p => lines.push(" - " + p.projectName + " due " + p.dueAt + " (" + p.stage + ")"));
+      lines.push("Unpaid invoices: " + unpaid.length);
+      unpaid.forEach(i => lines.push(" - #" + i.number + " " + money(invoiceTotal(i)) + " due " + (i.dueAt || "—")));
+      lines.push("High-priority scripts stuck: " + stuck.length);
+      stuck.forEach(v => lines.push(" - " + v.title));
+      lines.push("New Instagram DMs: " + dms.length);
+      dms.forEach(m => lines.push(" - " + (m.from || "") + " " + (m.body || "").slice(0, 60)));
+      lines.push("New emails: " + mail.length);
+      mail.forEach(e => lines.push(" - " + (e.subject || "") + " · " + (e.fit || "")));
+      lines.push("");
+      lines.push("This is a draft digest. Nothing was sent.");
+      return lines.join("\n");
+    }
+    function draftFromWinners(title, extra) {
+      const top = winners(3);
+      const best = top[0];
+      const sponsored = extra && extra.sponsored;
+      const investigation = (extra && extra.investigation) || title || (best && best.title) || "";
+      const hook = hookFromTitle(title || (best && best.title) || "", investigation);
+      const proof = "SPECS: manufacturer website or Amazon listing only. Unverified numbers stay off camera unless Ginja vetoes.";
+      const cta = "Until next time, this is the Pest and Lawn Ginja — we're slayin' lawns.";
+      const length = sponsored ? "TARGET LENGTH: 8–14 min comparison or 10–14 single robot." : "TARGET LENGTH: 8–12 min educational. 80–90% information, 10% comedy.";
+      const body = ginjaScriptTemplate({
+        title: title || (best && best.title) || "",
+        sponsored: !!sponsored,
+        product: (extra && extra.product) || title || "",
+        sponsor: (extra && extra.sponsor) || "",
+        investigation,
+        hook,
+        specs: extra && extra.specs
+      });
+      const alts = proposeTitles(investigation, extra && extra.product, sponsored).join("\n");
+      return { hook, proof, cta, length, body, alts, investigation };
+    }
+    function generateShortsFromWinners() {
+      const top = winners(5).filter(v => (v.ctr || 0) > 0 || (v.views || 0) > 0).slice(0, 5);
+      const list = top.length ? top : db.videos.slice(0, 5).map(v => ({ id: v.id, title: v.title, ctr: 0, views: 0 }));
+      list.forEach(v => {
+        const hooks = [
+          "Stop buying a " + (v.title.split(" ")[0] || "robot") + " before you see this",
+          "I tested this so you don't waste the money",
+          "The one spec that actually matters on your yard"
+        ];
+        const notes = "Cuts:\n0:08 Hook — pattern interrupt / ranking question\n0:45 Proof — product on grass / unbox\n2:10 Why — slope, mapping, or trimmer moment\nEnd card — point back to the long video.\nCTR source: " + pct(v.ctr) + ", " + Math.round(v.views || 0) + " views.";
+        hooks.forEach(h => {
+          if (db.shorts.some(s => s.title === h && s.source === v.id)) return;
+          db.shorts.push({ id: uid(), title: h, source: v.id, notes, status: "Idea" });
+        });
+      });
+    }
 
     function secretaryItems() {
       const items = [];
       db.emails.filter(e => e.status === "New").forEach(e => {
-        items.push({ kind: "Email", tone: e.fit === "Good" ? "good" : e.fit === "No" ? "bad" : "warn", title: e.subject || "(no subject)", detail: e.from + " · fit: " + e.fit, go: "Email" });
+        items.push({ kind: "Email", tone: e.fit === "Good" ? "good" : e.fit === "No" ? "bad" : "warn", title: e.subject || "(no subject)", detail: e.from + " · fit: " + e.fit, go: "Inbox" });
       });
-      db.amazon.forEach(d => {
-        const age = daysAgo(d.receivedAt);
-        if (d.stage === "Received" && age != null && age >= 7) {
-          items.push({ kind: "Amazon", tone: "warn", title: d.product, detail: "Received " + age + " days ago — still not marked installed", go: "Amazon" });
+      db.emails.filter(e => e.status === "Reply").forEach(e => {
+        const hasDraft = (db.drafts || []).some(d => d.emailId === e.id && d.status === "Draft");
+        if (!hasDraft) {
+          items.push({ kind: "Draft", tone: "warn", title: e.subject || "(no subject)", detail: "Marked Reply — write a draft (it will not send)", go: "Email" });
         }
-        if (d.stage === "Filmed") {
-          items.push({ kind: "Amazon", tone: "warn", title: d.product, detail: "Filmed but not published", go: "Amazon" });
+      });
+      (db.drafts || []).filter(d => d.status === "Draft").forEach(d => {
+        items.push({ kind: "Draft", tone: "good", title: d.subject || "(no subject)", detail: "Draft on " + d.mailbox + " — copy into Gmail when ready", go: "Email" });
+      });
+      (db.instagram || []).filter(m => m.status === "New").forEach(m => {
+        items.push({ kind: "Instagram", tone: m.fit === "Good" ? "good" : m.fit === "No" ? "bad" : "warn", title: m.from || "(unknown)", detail: "DM to @" + (db.settings.instagramHandle || IG_HANDLE) + " · fit: " + m.fit, go: "Instagram" });
+      });
+      (db.instagram || []).filter(m => m.status === "Reply").forEach(m => {
+        const hasDraft = (db.igDrafts || []).some(d => d.messageId === m.id && d.status === "Draft");
+        if (!hasDraft) {
+          items.push({ kind: "IG draft", tone: "warn", title: m.from || "(unknown)", detail: "Marked Reply — write a DM draft (it will not send)", go: "Instagram" });
         }
-        if (d.stage === "Installed") {
-          items.push({ kind: "Amazon", tone: "good", title: d.product, detail: "Installed — next is film the video", go: "Amazon" });
+      });
+      (db.igDrafts || []).filter(d => d.status === "Draft").forEach(d => {
+        items.push({ kind: "IG draft", tone: "good", title: d.to || "(no to)", detail: "Copy into Instagram for @" + (db.settings.instagramHandle || IG_HANDLE), go: "Instagram" });
+      });
+      (db.projects || []).forEach(p => {
+        if (p.stage === "Published" || p.stage === "Pass") return;
+        if (p.dueAt) {
+          const left = daysAgo(p.dueAt);
+          if (left != null && left >= 0) {
+            items.push({ kind: "Due", tone: "bad", title: p.projectName, detail: "Due date passed (" + p.dueAt + ")", go: "Projects" });
+          } else if (left != null && left > -4) {
+            items.push({ kind: "Due", tone: "warn", title: p.projectName, detail: "Due " + p.dueAt + " · " + p.stage, go: "Projects" });
+          }
+        }
+        const age = daysAgo(p.arrivedAt);
+        if (p.stage === "Arrived" && age != null && age >= 7) {
+          items.push({ kind: "Project", tone: "warn", title: p.projectName, detail: "Arrived " + age + " days ago — still not testing", go: "Projects" });
+        }
+        if (p.stage === "Testing") {
+          items.push({ kind: "Project", tone: "good", title: p.projectName, detail: "Testing — next is filming", go: "Projects" });
+        }
+        if (p.stage === "Filming") {
+          items.push({ kind: "Project", tone: "warn", title: p.projectName, detail: "Filming — next is editing", go: "Projects" });
+        }
+        if (p.stage === "Editing") {
+          items.push({ kind: "Project", tone: "warn", title: p.projectName, detail: "Editing — next is publish", go: "Projects" });
+        }
+        (p.followUps || []).filter(f => f.status !== "Done").forEach(f => {
+          const late = daysAgo(f.date);
+          if (f.date && late != null && late >= 0) {
+            items.push({ kind: "Follow-up", tone: "warn", title: p.projectName, detail: "Follow-up due " + f.date + " · " + (f.note || "email the company"), go: "Projects" });
+          }
+        });
+      });
+      (db.invoices || []).filter(inv => inv.status !== "Paid").forEach(inv => {
+        if (inv.dueAt && daysAgo(inv.dueAt) != null && daysAgo(inv.dueAt) >= 0) {
+          items.push({ kind: "Invoice", tone: "warn", title: inv.number, detail: money(inv.amount) + " due " + inv.dueAt, go: "Invoices" });
         }
       });
       db.videos.filter(v => v.stage === "Script" && v.priority === "High").forEach(v => {
@@ -361,11 +895,20 @@
             <h2>What to do next</h2>
             <p class="help">This list is derived from your boards. It never emails, posts, or publishes.</p>
             ${items.length ? items.map(i => `
-              <div class="item">
+              <div class="item" data-go="${esc(i.go)}" style="cursor:pointer">
                 <span class="pill ${i.tone === "warn" ? "warn" : i.tone === "bad" ? "bad" : ""}">${i.kind}</span>
                 <h4>${esc(i.title)}</h4>
                 <div class="muted">${esc(i.detail)}</div>
-              </div>`).join("") : "<p class='muted'>Inbox zero. Add a video, email, or Amazon deal — or import analytics.</p>"}
+              </div>`).join("") : "<p class='muted'>Inbox zero. Add a project, email, Instagram DM, or import analytics.</p>"}
+          </div>
+          <div class="card">
+            <h2>Weekly secretary digest</h2>
+            <p class="help">Overdue projects, unpaid invoices, High scripts, New DMs and emails. This is a draft — nothing is sent.</p>
+            <textarea id="digestText" style="min-height:160px">${esc(weeklyDigestText())}</textarea>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="copyDigest">Copy digest</button>
+              <button class="btn secondary" id="draftDigest">Save as email draft</button>
+            </div>
           </div>
           <div class="card">
             <h2>Channel</h2>
@@ -373,19 +916,60 @@
             <input id="chName" value="${esc(db.settings.channelName)}" />
             <label>YouTube URL (optional)</label>
             <input id="chUrl" value="${esc(db.settings.channelUrl)}" placeholder="https://youtube.com/@..." />
+            <label>Default mailbox for drafts (creator mail is pestandlawnginja@gmail.com)</label>
+            <select id="chBox">${MAILBOXES.map(m => `<option ${m===db.settings.defaultMailbox?"selected":""}>${m}</option>`).join("")}</select>
+            <label>Instagram handle (Ginja)</label>
+            <input id="igHandle" value="${esc(db.settings.instagramHandle)}" />
+            <label>Facebook login that runs this Instagram</label>
+            <input id="igFb" value="${esc(db.settings.instagramFacebookLogin)}" />
+            <p class="help">DMs are logged on the Instagram tab. This app does not log into Facebook or Instagram and cannot send DMs.</p>
+            <p class="help" style="margin-top:12px">Sending is <strong>${db.settings.sendAuthorized ? "unlocked (you still send in Gmail yourself)" : "locked"}</strong>. Drafts are always allowed.</p>
+            ${db.settings.sendAuthorized ? `<button class="btn secondary" id="lockSend" style="margin-top:4px">Lock sending again</button>` : `
+              <label>Type AUTHORIZE SEND to unlock marking a draft as sent</label>
+              <input id="authSend" placeholder="AUTHORIZE SEND" autocomplete="off" />
+              <button class="btn secondary" id="unlockSend" style="margin-top:8px">Unlock send mark</button>
+            `}
             <div class="row" style="margin-top:12px">
               <button class="btn" id="saveSettings">Save</button>
               <button class="btn secondary" id="backup">Download backup JSON</button>
               <button class="btn secondary" id="restore">Restore backup</button>
+              <button class="btn secondary" id="restoreDisk">Load from disk backup</button>
+              <button class="btn secondary" id="driveBackup">Copy backup to Google Drive</button>
               <input type="file" id="restoreFile" accept="application/json" hidden />
             </div>
-            <p class="secret muted">Data stays in this browser (localStorage). Export a backup if you switch computers.</p>
+            <p class="secret muted">Browser cache plus a copy at data/crm-backup.json when you run <code>npm start</code>. Drive copy needs Google OAuth.</p>
+            <h3 style="margin-top:20px">Google (read-only)</h3>
+            <p class="help" id="srvStatus">Run <code>npm start</code> then open http://127.0.0.1:3456 so Gmail and YouTube Analytics can connect. Replies stay drafts only — this app has no send scope.</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn secondary" id="connectGmail">Connect Gmail (pestandlawnginja)</button>
+              <button class="btn secondary" id="pullGmail">Pull inbox (read-only)</button>
+              <button class="btn secondary" id="connectYt">Connect YouTube Analytics</button>
+              <button class="btn secondary" id="pullYt">Pull CTR / impressions</button>
+            </div>
           </div>
         </div>
       `);
       bind("saveSettings", () => {
         db.settings.channelName = document.getElementById("chName").value;
         db.settings.channelUrl = document.getElementById("chUrl").value;
+        db.settings.defaultMailbox = document.getElementById("chBox").value;
+        db.settings.instagramHandle = document.getElementById("igHandle").value.replace(/^@/, "").trim();
+        db.settings.instagramFacebookLogin = document.getElementById("igFb").value.trim();
+        save();
+        render();
+      });
+      bind("unlockSend", () => {
+        const typed = (document.getElementById("authSend") || {}).value || "";
+        if (typed.trim() !== "AUTHORIZE SEND") {
+          alert("Type AUTHORIZE SEND exactly. This only lets you mark a draft as sent after you send it in Gmail. The CRM still cannot send mail.");
+          return;
+        }
+        db.settings.sendAuthorized = true;
+        save();
+        render();
+      });
+      bind("lockSend", () => {
+        db.settings.sendAuthorized = false;
         save();
         render();
       });
@@ -394,63 +978,337 @@
       document.getElementById("restoreFile").onchange = (e) => {
         const f = e.target.files[0];
         if (!f) return;
-        f.text().then(t => { db = JSON.parse(t); save(); render(); });
+        f.text().then(t => { db = migrateDb(JSON.parse(t)); save(); render(); });
       };
+      document.querySelectorAll("[data-go]").forEach(node => {
+        node.onclick = () => { view = node.dataset.go; render(); };
+      });
+      bind("copyDigest", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("digestText").value);
+          alert("Digest copied. Paste it wherever you want — nothing was emailed.");
+        } catch (err) {
+          alert("Could not copy. Select the digest and copy it yourself.");
+        }
+      });
+      bind("draftDigest", () => {
+        const body = document.getElementById("digestText").value;
+        db.drafts.unshift({
+          id: uid(),
+          emailId: null,
+          mailbox: db.settings.defaultMailbox || PRIMARY_MAILBOX,
+          to: db.settings.defaultMailbox || PRIMARY_MAILBOX,
+          subject: "Weekly secretary digest — " + todayISO(),
+          body,
+          status: "Draft",
+          createdAt: todayISO()
+        });
+        save();
+        view = "Email";
+        render();
+      });
+      bind("restoreDisk", async () => {
+        try {
+          const r = await fetch("/api/backup");
+          if (!r.ok) { alert("No disk backup yet. Use npm start, then save anything so data/crm-backup.json is written."); return; }
+          db = migrateDb(await r.json());
+          save();
+          render();
+        } catch (err) {
+          alert("Start the local server with npm start, then open http://127.0.0.1:3456");
+        }
+      });
+      bind("driveBackup", async () => {
+        persistToDisk();
+        try {
+          const r = await fetch("/api/drive-backup?account=" + encodeURIComponent(db.settings.gmailAccount || PRIMARY_MAILBOX), { method: "POST" });
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect Gmail first, then try Drive backup."); return; }
+          alert("Backup copied to Google Drive (file " + j.fileId + ").");
+        } catch (err) {
+          alert("Drive backup needs npm start plus Google OAuth.");
+        }
+      });
+      bind("connectGmail", () => { window.location.href = "/auth/google?account=" + encodeURIComponent(db.settings.gmailAccount || PRIMARY_MAILBOX); });
+      bind("connectYt", () => { window.location.href = "/auth/google?account=" + encodeURIComponent(db.settings.youtubeGoogleAccount || "pestcontrolsales@gmail.com"); });
+      bind("pullGmail", async () => {
+        try {
+          const r = await fetch("/api/gmail?account=" + encodeURIComponent(db.settings.gmailAccount || PRIMARY_MAILBOX));
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect Gmail first."); return; }
+          mergeGmailIntoBoard(j.messages);
+          save();
+          view = "Inbox";
+          render();
+        } catch (err) {
+          alert("Gmail pull needs npm start and Google OAuth.");
+        }
+      });
+      bind("pullYt", async () => {
+        try {
+          const r = await fetch("/api/youtube?account=" + encodeURIComponent(db.settings.youtubeGoogleAccount || "pestcontrolsales@gmail.com"));
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect YouTube with pestcontrolsales@gmail.com."); return; }
+          mergeYoutubeAnalytics(j.rows);
+          save();
+          view = "Analytics";
+          render();
+        } catch (err) {
+          alert("YouTube pull needs npm start and Google OAuth.");
+        }
+      });
+      if (location.protocol.startsWith("http")) {
+        fetch("/api/status").then(r => r.json()).then(s => {
+          const eln = document.getElementById("srvStatus");
+          if (!eln) return;
+          eln.textContent = "Server up. OAuth client " + (s.googleClient ? "is set" : "missing (.env)") + ". Connected: " + ((s.accounts && s.accounts.length) ? s.accounts.join(", ") : "none") + (s.backup ? ". Disk backup exists." : ". No disk backup yet.");
+        }).catch(() => {});
+      }
+    }
+
+    function renderInbox() {
+      const rows = opportunityInbox();
+      el(`
+        <div class="card">
+          <h2>Opportunity inbox</h2>
+          <p class="help">Email, Instagram DMs, and project follow-ups in one list, sorted by due date then yard-care fit. Gmail pull is read-only. Replies stay drafts.</p>
+          <div class="row" style="margin-bottom:12px">
+            <button class="btn" id="pullGmailInbox">Pull Gmail (pestandlawnginja, read-only)</button>
+          </div>
+          ${rows.length ? `<table><tr><th>Due</th><th>Source</th><th>Fit</th><th>From</th><th>Item</th><th>Status</th></tr>
+            ${rows.map(r => `<tr data-inbox-go="${esc(r.go)}" data-pid="${esc(r.projectId || "")}" data-eid="${r.source==="Email"?esc(r.id):""}" data-iid="${r.source==="Instagram"?esc(r.id):""}" style="cursor:pointer">
+              <td>${esc(r.due || "—")}</td>
+              <td><span class="pill">${esc(r.source)}</span></td>
+              <td><span class="pill ${r.tone==="bad"?"bad":r.tone==="warn"?"warn":""}">${esc(r.fit)}</span></td>
+              <td>${esc(r.from || "—")}</td>
+              <td><strong>${esc(r.title)}</strong><div class="muted">${esc((r.body || "").slice(0, 120))}</div></td>
+              <td>${esc(r.status || "")}</td>
+            </tr>`).join("")}</table>` : "<p class='muted'>Nothing waiting. Pull Gmail, paste a DM, or add a project follow-up.</p>"}
+        </div>
+      `);
+      bind("pullGmailInbox", async () => {
+        try {
+          const r = await fetch("/api/gmail?account=" + encodeURIComponent(db.settings.gmailAccount || PRIMARY_MAILBOX));
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect Gmail on Today first."); return; }
+          mergeGmailIntoBoard(j.messages);
+          save();
+          render();
+        } catch (err) {
+          alert("Start npm start and connect Gmail on Today.");
+        }
+      });
+      document.querySelectorAll("[data-inbox-go]").forEach(row => {
+        row.onclick = () => {
+          view = row.dataset.inboxGo;
+          if (row.dataset.pid) selectedProjectId = row.dataset.pid;
+          if (row.dataset.eid) composeForId = row.dataset.eid;
+          if (row.dataset.iid) composeIgId = row.dataset.iid;
+          render();
+        };
+      });
     }
 
     function renderYouTube() {
+      const v = selectedVideoId ? db.videos.find(x => x.id === selectedVideoId) : null;
       el(`
         <div class="grid cols-2">
           <div class="card">
-            <h2>Add video to pipeline</h2>
-            <label>Title</label>
-            <input id="vTitle" />
+            <h2>${v ? "Script workspace" : "Add video to pipeline"}</h2>
+            <p class="help">Ginja Bible: lock the <strong>title</strong> first (CTR + a reason to open it). CLIP 1 is the first sentence of that title. Specs must come from the manufacturer site or Amazon listing — Ginja can veto. 80–90% educational, 10% comedy.</p>
+            <label>Script mode</label>
+            <select id="vMode">${SCRIPT_MODES.map(m => `<option ${((v && v.scriptMode) || (v && v.sponsored ? "Sponsored robot" : "Educational"))===m?"selected":""}>${m}</option>`).join("")}</select>
+            <label>Central investigation (one question)</label>
+            <input id="vInv" value="${esc(v ? (v.investigation || "") : "")}" placeholder="Should you dethatch a newly sodded lawn?" />
+            <label>Working title (do this before CLIP 1)</label>
+            <input id="vTitle" value="${esc(v ? v.title : "")}" placeholder="I dethatched this newly sodded lawn.... was I wrong to do that?" />
+            <label>Alt titles / A-B tests</label>
+            <textarea id="vAlts" placeholder="One title per line">${esc(v ? (v.altTitles || "") : "")}</textarea>
+            <label>Thumbnail captions (picture of the title)</label>
+            <input id="vThumb" value="${esc(v ? (v.thumbnail || "") : "")}" />
+            <label>Sponsor / brand</label>
+            <input id="vBrand" value="${esc(v ? (v.brand || "") : "")}" placeholder="ECOVACS, WORX, Navimow..." />
+            <label>Sponsored?</label>
+            <select id="vSpon"><option ${v && v.sponsored?"selected":""} value="yes">Yes</option><option ${!v || !v.sponsored?"selected":""} value="no">No (organic)</option></select>
             <label>Stage</label>
-            <select id="vStage">${VIDEO_STAGES.map(s => `<option>${s}</option>`).join("")}</select>
+            <select id="vStage">${VIDEO_STAGES.map(s => `<option ${v && v.stage===s?"selected":""}>${s}</option>`).join("")}</select>
             <label>Priority</label>
-            <select id="vPri"><option>High</option><option selected>Medium</option><option>Low</option></select>
-            <label>Script / notes</label>
-            <textarea id="vNotes" placeholder="Hook, problem, steps, CTA..."></textarea>
-            <div class="row" style="margin-top:12px"><button class="btn" id="addVideo">Add to board</button></div>
+            <select id="vPri">${["High","Medium","Low"].map(p => `<option ${((v && v.priority) || "Medium")===p?"selected":""}>${p}</option>`).join("")}</select>
+            <label>Hook (first sentence of the video)</label>
+            <textarea id="vHook">${esc(v ? (v.hook || "") : "")}</textarea>
+            <label>Proof / test notes</label>
+            <textarea id="vProof">${esc(v ? (v.proof || "") : "")}</textarea>
+            <label>CTA / close</label>
+            <textarea id="vCta">${esc(v ? (v.cta || "") : "")}</textarea>
+            <label>Target length</label>
+            <input id="vLen" value="${esc(v ? (v.targetLength || "") : "")}" placeholder="8–12 min educational" />
+            <h3 style="margin-top:16px">Specs lock</h3>
+            <p class="help">Paste the number and the exact URL. Allowed sources: manufacturer website or Amazon listing. Anything else stays Unverified and must not be said as fact. Check Ginja veto when you override a claim.</p>
+            ${[0,1,2,3].map(i => {
+              const s = (v && v.specs && v.specs[i]) || {};
+              return `<div class="row" style="margin-bottom:6px">
+                <input id="spN${i}" placeholder="Spec (deck width, slope, Ah...)" value="${esc(s.name || "")}" style="flex:1.2" />
+                <input id="spV${i}" placeholder="Value" value="${esc(s.value || "")}" style="flex:1" />
+                <select id="spS${i}" style="width:160px">${SPEC_SOURCES.map(x => `<option ${(s.source||"Unverified")===x?"selected":""}>${x}</option>`).join("")}</select>
+                <input id="spU${i}" placeholder="https:// manufacturer or amazon" value="${esc(s.url || "")}" style="flex:1.4" />
+              </div>`;
+            }).join("")}
+            <label>Ginja veto notes (your override)</label>
+            <textarea id="vVeto">${esc(v ? (v.ginjaVeto || "") : "")}</textarea>
+            <label>Script (CLIP 1, CLIP 2...)</label>
+            <textarea id="vNotes" style="min-height:220px">${esc(v ? (v.notes || "") : "")}</textarea>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveVideo">${v ? "Save script" : "Add to board"}</button>
+              <button class="btn secondary" id="proposeTitles">Propose titles</button>
+              <button class="btn secondary" id="useTpl">Build CLIP 1 from title</button>
+              <button class="btn secondary" id="draftWinners">Draft from Bible + winners</button>
+              ${v ? `<button class="btn secondary" id="newVideo">New</button>` : ""}
+            </div>
+            <p class="help" style="margin-top:12px">Load titles from your 2026 Word scripts (names only — full docs stay in Downloads).</p>
+            <button class="btn secondary" id="loadJobs">Add 2026 titles to Idea stage</button>
           </div>
           <div class="card">
             <h2>Pipeline</h2>
-            <p class="help">Bottleneck order: script → film → publish. High-priority Script items show on Today.</p>
+            <p class="help">Title first (Idea), then script. Specs stay Unverified until a manufacturer or Amazon URL is pasted — unless Ginja vetoes.</p>
             ${VIDEO_STAGES.map(stage => {
-              const list = db.videos.filter(v => v.stage === stage);
+              const list = db.videos.filter(vid => vid.stage === stage);
               if (!list.length) return "";
-              return `<h3>${stage}</h3>` + list.map(v => `
-                <div class="item">
+              return `<h3>${stage}</h3>` + list.map(vid => `
+                <div class="item" data-vopen="${vid.id}" style="cursor:pointer">
                   <div class="row">
-                    <strong>${esc(v.title)}</strong>
-                    <span class="pill">${v.priority}</span>
-                    <select data-move="${v.id}">${VIDEO_STAGES.map(s => `<option ${s===v.stage?"selected":""}>${s}</option>`).join("")}</select>
-                    <button class="btn secondary" data-del="${v.id}">Remove</button>
+                    <strong>${esc(vid.title)}</strong>
+                    <span class="pill">${vid.priority}</span>
+                    ${vid.sponsored ? `<span class="pill warn">Sponsored${vid.brand ? " · " + esc(vid.brand) : ""}</span>` : `<span class="pill">Organic</span>`}
+                    <select data-move="${vid.id}">${VIDEO_STAGES.map(s => `<option ${s===vid.stage?"selected":""}>${s}</option>`).join("")}</select>
+                    <button class="btn secondary" data-del="${vid.id}">Remove</button>
                   </div>
-                  ${v.notes ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${esc(v.notes)}</div>` : ""}
                 </div>`).join("");
             }).join("") || "<p class='muted'>No videos yet.</p>"}
           </div>
         </div>
       `);
-      bind("addVideo", () => {
+      function readSpecs() {
+        return [0, 1, 2, 3].map(i => ({
+          name: (document.getElementById("spN" + i) || {}).value || "",
+          value: (document.getElementById("spV" + i) || {}).value || "",
+          source: (document.getElementById("spS" + i) || {}).value || "Unverified",
+          url: (document.getElementById("spU" + i) || {}).value || ""
+        })).filter(s => s.name.trim() || s.value.trim());
+      }
+      function scriptOpts() {
+        const title = document.getElementById("vTitle").value.trim();
+        const brand = document.getElementById("vBrand").value.trim();
+        const mode = document.getElementById("vMode").value;
+        const sponsored = document.getElementById("vSpon").value === "yes" || mode === "Sponsored robot";
+        return {
+          title,
+          sponsor: brand,
+          sponsored,
+          product: title,
+          investigation: document.getElementById("vInv").value.trim(),
+          hook: document.getElementById("vHook").value.trim(),
+          specs: readSpecs(),
+          alts: document.getElementById("vAlts").value
+        };
+      }
+      bind("proposeTitles", () => {
+        const o = scriptOpts();
+        const lines = proposeTitles(o.investigation || o.title, o.product, o.sponsored);
+        document.getElementById("vAlts").value = lines.join("\n");
+        if (!document.getElementById("vTitle").value.trim() && lines[0]) document.getElementById("vTitle").value = lines[0];
+        if (!document.getElementById("vHook").value.trim()) document.getElementById("vHook").value = hookFromTitle(document.getElementById("vTitle").value, o.investigation);
+      });
+      bind("useTpl", () => {
+        const o = scriptOpts();
+        if (!o.hook) o.hook = hookFromTitle(o.title, o.investigation);
+        document.getElementById("vHook").value = o.hook;
+        document.getElementById("vNotes").value = ginjaScriptTemplate(o);
+        document.getElementById("vCta").value = "Until next time, this is the Pest and Lawn Ginja — we're slayin' lawns.";
+        document.getElementById("vProof").value = "SPECS: manufacturer site or Amazon listing only. Unverified stays off camera unless Ginja veto.";
+      });
+      bind("draftWinners", () => {
+        const o = scriptOpts();
+        const d = draftFromWinners(o.title, o);
+        document.getElementById("vHook").value = d.hook;
+        document.getElementById("vProof").value = d.proof;
+        document.getElementById("vCta").value = d.cta;
+        document.getElementById("vLen").value = d.length;
+        if (!document.getElementById("vAlts").value.trim()) document.getElementById("vAlts").value = d.alts;
+        if (!document.getElementById("vInv").value.trim()) document.getElementById("vInv").value = d.investigation;
+        document.getElementById("vNotes").value = d.body;
+      });
+      bind("saveVideo", () => {
         const title = document.getElementById("vTitle").value.trim();
         if (!title) return;
-        db.videos.push({
-          id: uid(),
+        const mode = document.getElementById("vMode").value;
+        const rec = {
+          id: v ? v.id : uid(),
           title,
+          investigation: document.getElementById("vInv").value.trim(),
+          altTitles: document.getElementById("vAlts").value,
+          thumbnail: document.getElementById("vThumb").value.trim(),
+          brand: document.getElementById("vBrand").value.trim(),
+          sponsored: document.getElementById("vSpon").value === "yes" || mode === "Sponsored robot",
+          scriptMode: mode,
           stage: document.getElementById("vStage").value,
           priority: document.getElementById("vPri").value,
+          hook: document.getElementById("vHook").value,
+          proof: document.getElementById("vProof").value,
+          cta: document.getElementById("vCta").value,
+          targetLength: document.getElementById("vLen").value.trim(),
+          specs: readSpecs(),
+          ginjaVeto: document.getElementById("vVeto").value,
           notes: document.getElementById("vNotes").value,
-          createdAt: todayISO()
+          createdAt: v ? v.createdAt : todayISO(),
+          projectId: v ? v.projectId : ""
+        };
+        if (v) {
+          const i = db.videos.findIndex(x => x.id === v.id);
+          db.videos[i] = rec;
+        } else {
+          rec.stage = rec.stage || "Idea";
+          db.videos.push(rec);
+        }
+        selectedVideoId = rec.id;
+        save();
+        render();
+      });
+      bind("newVideo", () => { selectedVideoId = null; render(); });
+      const modeEl = document.getElementById("vMode");
+      if (modeEl) {
+        modeEl.onchange = () => {
+          if (modeEl.value === "Sponsored robot") document.getElementById("vSpon").value = "yes";
+        };
+      }
+      bind("loadJobs", () => {
+        SCRIPT_JOBS.forEach(job => {
+          if (db.videos.some(x => x.title === job.title)) return;
+          db.videos.push({
+            id: uid(),
+            title: job.title,
+            altTitles: "",
+            thumbnail: "",
+            brand: job.brand,
+            sponsored: job.sponsored,
+            stage: "Idea",
+            priority: "Medium",
+            notes: ginjaScriptTemplate({ title: job.title, sponsor: job.brand, sponsored: job.sponsored, product: job.product || job.title, investigation: job.title }),
+            createdAt: todayISO()
+          });
         });
         save();
         render();
       });
+      document.querySelectorAll("[data-vopen]").forEach(el => {
+        el.onclick = (e) => {
+          if (e.target.closest("select,button")) return;
+          selectedVideoId = el.dataset.vopen;
+          render();
+        };
+      });
       document.querySelectorAll("[data-move]").forEach(sel => {
         sel.onchange = () => {
-          const v = db.videos.find(x => x.id === sel.dataset.move);
-          v.stage = sel.value;
+          db.videos.find(x => x.id === sel.dataset.move).stage = sel.value;
           save();
           render();
         };
@@ -458,6 +1316,7 @@
       document.querySelectorAll("[data-del]").forEach(btn => {
         btn.onclick = () => {
           db.videos = db.videos.filter(x => x.id !== btn.dataset.del);
+          if (selectedVideoId === btn.dataset.del) selectedVideoId = null;
           save();
           render();
         };
@@ -469,8 +1328,11 @@
       el(`
         <div class="grid">
           <div class="card">
-            <h2>Import YouTube Studio CSV</h2>
-            <p class="help">YouTube Studio → Analytics → Advanced mode → export table. CTR and impressions only exist in Studio; a public scrape cannot see them. This app reads the file on your computer and never uploads it.</p>
+            <h2>Import YouTube Studio CSV or pull Analytics</h2>
+            <p class="help">CSV still works. After you connect pestcontrolsales@gmail.com on Today, Pull CTR / impressions uses YouTube Analytics (last 28 days). The CRM never publishes.</p>
+            <div class="row" style="margin-bottom:12px">
+              <button class="btn secondary" id="pullYtHere">Pull YouTube Analytics</button>
+            </div>
             <div class="drop" id="drop">Drop CSV here or <button class="btn secondary" id="pickCsv">choose file</button>
               <input type="file" id="csvFile" accept=".csv,text/csv" hidden /></div>
             <p id="csvErr" class="pill bad" style="display:none;margin-top:8px"></p>
@@ -521,6 +1383,18 @@
         });
       }
       bind("pickCsv", () => document.getElementById("csvFile").click());
+      bind("pullYtHere", async () => {
+        try {
+          const r = await fetch("/api/youtube?account=" + encodeURIComponent(db.settings.youtubeGoogleAccount || "pestcontrolsales@gmail.com"));
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect YouTube on Today first."); return; }
+          mergeYoutubeAnalytics(j.rows);
+          save();
+          render();
+        } catch (err) {
+          alert("YouTube pull needs npm start and Google OAuth.");
+        }
+      });
       document.getElementById("csvFile").onchange = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
       const drop = document.getElementById("drop");
       drop.ondragover = (e) => { e.preventDefault(); };
@@ -551,12 +1425,52 @@
       });
     }
 
+    function saveDraftFromForm() {
+      const to = document.getElementById("dTo").value.trim();
+      const subject = document.getElementById("dSub").value.trim();
+      const body = document.getElementById("dBody").value.trim();
+      const mailbox = document.getElementById("dBox").value;
+      if (!to && !subject && !body) return null;
+      const existingId = document.getElementById("dId").value;
+      const payload = {
+        id: existingId || uid(),
+        emailId: composeForId,
+        mailbox,
+        to,
+        subject,
+        body,
+        status: "Draft",
+        createdAt: todayISO()
+      };
+      if (existingId) {
+        const i = db.drafts.findIndex(d => d.id === existingId);
+        if (i >= 0) db.drafts[i] = { ...db.drafts[i], ...payload, status: db.drafts[i].status === "Sent in Gmail" ? db.drafts[i].status : "Draft" };
+        else db.drafts.unshift(payload);
+      } else {
+        db.drafts.unshift(payload);
+      }
+      composeDraftId = payload.id;
+      if (composeForId) {
+        const e = db.emails.find(x => x.id === composeForId);
+        if (e && e.status === "New") e.status = "Reply";
+      }
+      save();
+      return payload;
+    }
+
     function renderEmail() {
+      const source = composeForId ? db.emails.find(e => e.id === composeForId) : null;
+      const editing = composeDraftId
+        ? db.drafts.find(d => d.id === composeDraftId)
+        : (source ? db.drafts.find(d => d.emailId === source.id && d.status === "Draft") : null);
+      const suggested = source ? suggestDraft(source) : { subject: "", body: "" };
+      const sendLocked = !db.settings.sendAuthorized;
       el(`
         <div class="grid cols-2">
           <div class="card">
             <h2>Log an email / opportunity</h2>
-            <p class="help">Paste from your inbox. The app suggests a yard-care fit; you decide. It does not connect to Gmail and cannot send.</p>
+            <p class="help">Paste from your inbox, or pull Gmail read-only on Inbox / Today. Fit is a yard-care keyword check. You still decide. Drafts never send.</p>
+            <div class="row" style="margin-bottom:8px"><button class="btn secondary" id="pullGmailEmail">Pull Gmail (read-only)</button></div>
             <label>From</label>
             <input id="eFrom" />
             <label>Subject</label>
@@ -565,6 +1479,29 @@
             <textarea id="eBody"></textarea>
             <div class="row" style="margin-top:12px"><button class="btn" id="addEmail">Triage</button></div>
           </div>
+          <div class="card">
+            <h2>Write a draft (does not send)</h2>
+            <p class="help">Saves in this CRM. Copy into Gmail as a draft. Default from-address is pestandlawnginja@gmail.com. The CRM never calls Gmail send.</p>
+            <input type="hidden" id="dId" value="${editing ? editing.id : ""}" />
+            <label>Send from mailbox</label>
+            <select id="dBox">${MAILBOXES.map(m => `<option ${(editing ? editing.mailbox : db.settings.defaultMailbox)===m?"selected":""}>${m}</option>`).join("")}</select>
+            <label>To</label>
+            <input id="dTo" value="${esc(editing ? editing.to : (source ? source.from : ""))}" />
+            <label>Subject</label>
+            <input id="dSub" value="${esc(editing ? editing.subject : suggested.subject)}" />
+            <label>Draft body</label>
+            <textarea id="dBody" style="min-height:140px">${esc(editing ? editing.body : (source ? suggested.body : ""))}</textarea>
+            ${source ? `<p class="muted">Replying to: ${esc(source.from)} — ${esc(source.subject)}</p>` : ""}
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveDraft">Save draft</button>
+              <button class="btn secondary" id="copyDraft">Copy draft</button>
+              <button class="btn secondary" id="openMail">Open in mail app</button>
+              <button class="btn secondary" id="clearCompose">Clear</button>
+            </div>
+            <p class="help" style="margin-top:12px">${sendLocked ? "Send is locked on the Today tab. Unlocking only lets you mark a draft as sent after you send it in Gmail." : "Send mark is unlocked. Use “Mark sent in Gmail” on a draft after you actually send it."}</p>
+          </div>
+        </div>
+        <div class="grid cols-2" style="margin-top:16px">
           <div class="card">
             <h2>Inbox board</h2>
             ${db.emails.length ? db.emails.map(e => `
@@ -577,9 +1514,28 @@
                 ${e.body ? `<div class="secret">${esc(e.body).slice(0, 400)}</div>` : ""}
                 <div class="row" style="margin-top:8px">
                   <select data-estatus="${e.id}">${EMAIL_STATUSES.map(s => `<option ${s===e.status?"selected":""}>${s}</option>`).join("")}</select>
+                  <button class="btn" data-edraft="${e.id}">Draft reply</button>
                   <button class="btn secondary" data-edel="${e.id}">Remove</button>
                 </div>
               </div>`).join("") : "<p class='muted'>No emails logged.</p>"}
+          </div>
+          <div class="card">
+            <h2>Drafts</h2>
+            ${db.drafts.length ? db.drafts.map(d => `
+              <div class="item">
+                <div class="row">
+                  <span class="pill ${d.status==="Sent in Gmail"?"":"warn"}">${d.status}</span>
+                  <strong>${esc(d.subject || "(no subject)")}</strong>
+                </div>
+                <div class="muted">From ${esc(d.mailbox)} → ${esc(d.to || "(no to)")}</div>
+                <div class="secret">${esc((d.body || "").slice(0, 280))}</div>
+                <div class="row" style="margin-top:8px">
+                  <button class="btn secondary" data-dedit="${d.id}">Edit</button>
+                  <button class="btn secondary" data-dcopy="${d.id}">Copy</button>
+                  <button class="btn secondary" data-dsent="${d.id}">Mark sent in Gmail</button>
+                  <button class="btn secondary" data-ddel="${d.id}">Remove</button>
+                </div>
+              </div>`).join("") : "<p class='muted'>No drafts yet. Triage a pitch, then Draft reply.</p>"}
           </div>
         </div>
       `);
@@ -596,6 +1552,56 @@
         save();
         render();
       });
+      bind("pullGmailEmail", async () => {
+        try {
+          const r = await fetch("/api/gmail?account=" + encodeURIComponent(db.settings.gmailAccount || PRIMARY_MAILBOX));
+          const j = await r.json();
+          if (!r.ok) { alert(j.error || "Connect Gmail on Today first."); return; }
+          mergeGmailIntoBoard(j.messages);
+          save();
+          render();
+        } catch (err) {
+          alert("Gmail pull needs npm start and Google OAuth.");
+        }
+      });
+      bind("saveDraft", () => {
+        const d = saveDraftFromForm();
+        if (!d) return;
+        render();
+      });
+      bind("copyDraft", async () => {
+        const d = saveDraftFromForm();
+        if (!d) return;
+        const text = `From: ${d.mailbox}\nTo: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          d.status = "Copied to clipboard";
+          const stored = db.drafts.find(x => x.id === d.id);
+          if (stored) stored.status = d.status;
+          save();
+        } catch (err) {
+          alert("Could not copy. Select the draft body and copy it yourself.");
+        }
+        render();
+      });
+      bind("openMail", () => {
+        const d = saveDraftFromForm();
+        if (!d) return;
+        const href = "mailto:" + encodeURIComponent(d.to || "") +
+          "?subject=" + encodeURIComponent(d.subject || "") +
+          "&body=" + encodeURIComponent(d.body || "");
+        window.location.href = href;
+        d.status = "Opened in mail app";
+        const stored = db.drafts.find(x => x.id === d.id);
+        if (stored) stored.status = d.status;
+        save();
+        render();
+      });
+      bind("clearCompose", () => {
+        composeForId = null;
+        composeDraftId = null;
+        render();
+      });
       document.querySelectorAll("[data-estatus]").forEach(sel => {
         sel.onchange = () => {
           db.emails.find(e => e.id === sel.dataset.estatus).status = sel.value;
@@ -610,65 +1616,833 @@
           render();
         };
       });
+      document.querySelectorAll("[data-edraft]").forEach(btn => {
+        btn.onclick = () => {
+          composeForId = btn.dataset.edraft;
+          const existing = db.drafts.find(d => d.emailId === composeForId && d.status === "Draft");
+          composeDraftId = existing ? existing.id : null;
+          render();
+        };
+      });
+      document.querySelectorAll("[data-dedit]").forEach(btn => {
+        btn.onclick = () => {
+          const d = db.drafts.find(x => x.id === btn.dataset.dedit);
+          composeDraftId = d.id;
+          composeForId = d.emailId || null;
+          render();
+        };
+      });
+      document.querySelectorAll("[data-dcopy]").forEach(btn => {
+        btn.onclick = async () => {
+          const d = db.drafts.find(x => x.id === btn.dataset.dcopy);
+          const text = `From: ${d.mailbox}\nTo: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`;
+          try {
+            await navigator.clipboard.writeText(text);
+            d.status = "Copied to clipboard";
+            save();
+            render();
+          } catch (err) {
+            alert("Could not copy.");
+          }
+        };
+      });
+      document.querySelectorAll("[data-dsent]").forEach(btn => {
+        btn.onclick = () => {
+          if (!db.settings.sendAuthorized) {
+            alert("Sending is locked. On Today, type AUTHORIZE SEND. That only lets you mark a draft as sent after you send it in Gmail. This app still cannot send.");
+            return;
+          }
+          const ok = confirm("Did you already send this in Gmail yourself? The CRM will only mark it sent. It will not send anything.");
+          if (!ok) return;
+          db.drafts.find(x => x.id === btn.dataset.dsent).status = "Sent in Gmail";
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-ddel]").forEach(btn => {
+        btn.onclick = () => {
+          db.drafts = db.drafts.filter(d => d.id !== btn.dataset.ddel);
+          save();
+          render();
+        };
+      });
     }
 
-    function renderAmazon() {
+    function saveIgDraftFromForm() {
+      const to = document.getElementById("igTo").value.trim();
+      const body = document.getElementById("igBody").value.trim();
+      if (!to && !body) return null;
+      const existingId = document.getElementById("igDraftId").value;
+      const payload = {
+        id: existingId || uid(),
+        messageId: composeIgId,
+        account: db.settings.instagramHandle || IG_HANDLE,
+        to,
+        body,
+        status: "Draft",
+        createdAt: todayISO()
+      };
+      if (existingId) {
+        const i = db.igDrafts.findIndex(d => d.id === existingId);
+        if (i >= 0) db.igDrafts[i] = { ...db.igDrafts[i], ...payload, status: db.igDrafts[i].status === "Replied in Instagram" ? db.igDrafts[i].status : "Draft" };
+        else db.igDrafts.unshift(payload);
+      } else {
+        db.igDrafts.unshift(payload);
+      }
+      composeIgDraftId = payload.id;
+      if (composeIgId) {
+        const m = db.instagram.find(x => x.id === composeIgId);
+        if (m && m.status === "New") m.status = "Reply";
+      }
+      save();
+      return payload;
+    }
+
+    function renderInstagram() {
+      const source = composeIgId ? db.instagram.find(m => m.id === composeIgId) : null;
+      const editing = composeIgDraftId
+        ? db.igDrafts.find(d => d.id === composeIgDraftId)
+        : (source ? db.igDrafts.find(d => d.messageId === source.id && d.status === "Draft") : null);
+      const suggested = source ? suggestIgDraft(source) : "";
+      const handle = db.settings.instagramHandle || IG_HANDLE;
       el(`
         <div class="grid cols-2">
           <div class="card">
-            <h2>New influencer deal</h2>
-            <label>Who sent it</label>
-            <input id="aWho" />
-            <label>Product</label>
-            <input id="aProduct" />
-            <label>Received</label>
-            <input id="aWhen" type="date" value="${todayISO()}" />
-            <label>Notes</label>
-            <textarea id="aNotes" placeholder="SKU, fee, deadline, tracking number..."></textarea>
-            <div class="row" style="margin-top:12px"><button class="btn" id="addDeal">Add deal</button></div>
+            <h2>Log an Instagram DM</h2>
+            <p class="help">Paste from Instagram for <strong>@${esc(handle)}</strong> (Facebook login <strong>${esc(db.settings.instagramFacebookLogin || IG_FACEBOOK_LOGIN)}</strong>). This app does not connect to Meta and cannot send DMs.</p>
+            <label>From (their @handle)</label>
+            <input id="igFrom" placeholder="@brand" />
+            <label>Message</label>
+            <textarea id="igMsg"></textarea>
+            <div class="row" style="margin-top:12px"><button class="btn" id="addIg">Triage DM</button></div>
           </div>
           <div class="card">
-            <h2>Deal tracker</h2>
-            <p class="help">Stages: who sent what → installed? → filmed? → published?</p>
-            ${db.amazon.length ? `<table><tr><th>Product</th><th>From</th><th>Received</th><th>Stage</th><th></th></tr>
-              ${db.amazon.map(d => `<tr>
-                <td>${esc(d.product)}<div class="muted">${esc(d.notes || "")}</div></td>
-                <td>${esc(d.sender)}</td>
-                <td>${esc(d.receivedAt)}</td>
-                <td><select data-astage="${d.id}">${AMAZON_STAGES.map(s => `<option ${s===d.stage?"selected":""}>${s}</option>`).join("")}</select></td>
-                <td><button class="btn secondary" data-adel="${d.id}">Remove</button></td>
-              </tr>`).join("")}</table>` : "<p class='muted'>No deals yet.</p>"}
+            <h2>Write a DM draft (does not send)</h2>
+            <p class="help">Copy into Instagram yourself from @${esc(handle)}.</p>
+            <input type="hidden" id="igDraftId" value="${editing ? editing.id : ""}" />
+            <label>To</label>
+            <input id="igTo" value="${esc(editing ? editing.to : (source ? source.from : ""))}" />
+            <label>Draft reply</label>
+            <textarea id="igBody" style="min-height:140px">${esc(editing ? editing.body : suggested)}</textarea>
+            ${source ? `<p class="muted">Replying to ${esc(source.from)} on @${esc(handle)}</p>` : ""}
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveIgDraft">Save draft</button>
+              <button class="btn secondary" id="copyIgDraft">Copy draft</button>
+              <button class="btn secondary" id="clearIg">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid cols-2" style="margin-top:16px">
+          <div class="card">
+            <h2>DM board</h2>
+            ${db.instagram.length ? db.instagram.map(m => `
+              <div class="item">
+                <div class="row">
+                  <span class="pill ${m.fit==="Good"?"":m.fit==="No"?"bad":"warn"}">${m.fit}</span>
+                  <strong>${esc(m.from)}</strong>
+                </div>
+                <div class="muted">${esc(m.reason)} · @${esc(handle)}</div>
+                ${m.body ? `<div class="secret">${esc(m.body).slice(0, 400)}</div>` : ""}
+                <div class="row" style="margin-top:8px">
+                  <select data-igstatus="${m.id}">${EMAIL_STATUSES.map(s => `<option ${s===m.status?"selected":""}>${s}</option>`).join("")}</select>
+                  <button class="btn" data-igdraft="${m.id}">Draft reply</button>
+                  <button class="btn secondary" data-igdel="${m.id}">Remove</button>
+                </div>
+              </div>`).join("") : "<p class='muted'>No Instagram DMs logged.</p>"}
+          </div>
+          <div class="card">
+            <h2>IG drafts</h2>
+            ${db.igDrafts.length ? db.igDrafts.map(d => `
+              <div class="item">
+                <div class="row">
+                  <span class="pill ${d.status==="Replied in Instagram"?"":"warn"}">${d.status}</span>
+                  <strong>${esc(d.to || "(no to)")}</strong>
+                </div>
+                <div class="muted">From @${esc(d.account)}</div>
+                <div class="secret">${esc((d.body || "").slice(0, 280))}</div>
+                <div class="row" style="margin-top:8px">
+                  <button class="btn secondary" data-igdedit="${d.id}">Edit</button>
+                  <button class="btn secondary" data-igdcopy="${d.id}">Copy</button>
+                  <button class="btn secondary" data-igdreply="${d.id}">Mark replied in Instagram</button>
+                  <button class="btn secondary" data-igddel="${d.id}">Remove</button>
+                </div>
+              </div>`).join("") : "<p class='muted'>No DM drafts yet. Triage a message, then Draft reply.</p>"}
           </div>
         </div>
       `);
-      bind("addDeal", () => {
-        const product = document.getElementById("aProduct").value.trim();
-        if (!product) return;
-        db.amazon.push({
-          id: uid(),
-          sender: document.getElementById("aWho").value.trim(),
-          product,
-          receivedAt: document.getElementById("aWhen").value,
-          notes: document.getElementById("aNotes").value,
-          stage: "Received"
+      bind("addIg", () => {
+        const from = document.getElementById("igFrom").value.trim().replace(/^@/, "");
+        const body = document.getElementById("igMsg").value.trim();
+        if (!from && !body) return;
+        const fit = fitEmail("", body);
+        db.instagram.unshift({
+          id: uid(), from: from ? "@" + from : "", body, status: "New",
+          fit: fit.fit, reason: fit.reason, receivedAt: todayISO()
         });
         save();
         render();
       });
-      document.querySelectorAll("[data-astage]").forEach(sel => {
+      bind("saveIgDraft", () => {
+        if (!saveIgDraftFromForm()) return;
+        render();
+      });
+      bind("copyIgDraft", async () => {
+        const d = saveIgDraftFromForm();
+        if (!d) return;
+        try {
+          await navigator.clipboard.writeText(d.body);
+          d.status = "Copied to clipboard";
+          const stored = db.igDrafts.find(x => x.id === d.id);
+          if (stored) stored.status = d.status;
+          save();
+        } catch (err) {
+          alert("Could not copy. Select the draft and copy it yourself.");
+        }
+        render();
+      });
+      bind("clearIg", () => {
+        composeIgId = null;
+        composeIgDraftId = null;
+        render();
+      });
+      document.querySelectorAll("[data-igstatus]").forEach(sel => {
         sel.onchange = () => {
-          db.amazon.find(d => d.id === sel.dataset.astage).stage = sel.value;
+          db.instagram.find(m => m.id === sel.dataset.igstatus).status = sel.value;
           save();
           render();
         };
       });
-      document.querySelectorAll("[data-adel]").forEach(btn => {
+      document.querySelectorAll("[data-igdel]").forEach(btn => {
         btn.onclick = () => {
-          db.amazon = db.amazon.filter(d => d.id !== btn.dataset.adel);
+          db.instagram = db.instagram.filter(m => m.id !== btn.dataset.igdel);
           save();
           render();
         };
       });
+      document.querySelectorAll("[data-igdraft]").forEach(btn => {
+        btn.onclick = () => {
+          composeIgId = btn.dataset.igdraft;
+          const existing = db.igDrafts.find(d => d.messageId === composeIgId && d.status === "Draft");
+          composeIgDraftId = existing ? existing.id : null;
+          render();
+        };
+      });
+      document.querySelectorAll("[data-igdedit]").forEach(btn => {
+        btn.onclick = () => {
+          const d = db.igDrafts.find(x => x.id === btn.dataset.igdedit);
+          composeIgDraftId = d.id;
+          composeIgId = d.messageId || null;
+          render();
+        };
+      });
+      document.querySelectorAll("[data-igdcopy]").forEach(btn => {
+        btn.onclick = async () => {
+          const d = db.igDrafts.find(x => x.id === btn.dataset.igdcopy);
+          try {
+            await navigator.clipboard.writeText(d.body);
+            d.status = "Copied to clipboard";
+            save();
+            render();
+          } catch (err) {
+            alert("Could not copy.");
+          }
+        };
+      });
+      document.querySelectorAll("[data-igdreply]").forEach(btn => {
+        btn.onclick = () => {
+          const ok = confirm("Did you already send this DM in Instagram yourself? The CRM will only mark it replied. It will not send anything.");
+          if (!ok) return;
+          db.igDrafts.find(x => x.id === btn.dataset.igdreply).status = "Replied in Instagram";
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-igddel]").forEach(btn => {
+        btn.onclick = () => {
+          db.igDrafts = db.igDrafts.filter(d => d.id !== btn.dataset.igddel);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderProjects() {
+      const p = selectedProjectId ? db.projects.find(x => x.id === selectedProjectId) : null;
+      const sorted = [...db.projects].sort((a, b) => (a.dueAt || "9999").localeCompare(b.dueAt || "9999"));
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>${p ? "Edit project" : "New project"}</h2>
+            <p class="help">Company contact, product arrival, due date, and stage. Follow-up emails are drafts only — this app does not send.</p>
+            <label>Project name</label>
+            <input id="pName" value="${esc(p ? p.projectName : "")}" />
+            <label>Product name</label>
+            <input id="pProduct" value="${esc(p ? p.productName : "")}" />
+            <label>Company</label>
+            <input id="pCompany" value="${esc(p ? p.company : "")}" />
+            <label>Company email (who requested the video)</label>
+            <input id="pEmail" type="email" value="${esc(p ? p.contactEmail : "")}" />
+            <label>Type</label>
+            <select id="pType">${PROJECT_TYPES.map(t => `<option ${(p ? p.type : "Amazon")===t?"selected":""}>${t}</option>`).join("")}</select>
+            <label>Date product arrived</label>
+            <input id="pArrived" type="date" value="${esc(p ? p.arrivedAt : todayISO())}" />
+            <label>Project due</label>
+            <input id="pDue" type="date" value="${esc(p ? p.dueAt : "")}" />
+            <label>Stage</label>
+            <select id="pStage">${PROJECT_STAGES.map(s => `<option ${(p ? p.stage : "Arrived")===s?"selected":""}>${s}</option>`).join("")}</select>
+            <label>Notes</label>
+            <textarea id="pNotes">${esc(p ? p.notes : "")}</textarea>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveProject">${p ? "Save project" : "Add project"}</button>
+              ${p ? `<button class="btn secondary" id="newProject">New</button>
+              <button class="btn secondary" id="scriptFromProject">Create script</button>
+              <button class="btn secondary" id="invFromProject">Create invoice</button>
+              <button class="btn secondary" id="delProject">Remove</button>` : ""}
+            </div>
+            ${p ? `
+              <h3 style="margin-top:20px">Project packet</h3>
+              <p class="help">Contact, arrival, stage, follow-ups, linked YouTube item, and invoice on one screen.</p>
+              <div class="item">
+                <div><strong>${esc(p.contactEmail || "no company email")}</strong> · ${esc(p.company || "")}</div>
+                <div class="muted">Arrived ${esc(p.arrivedAt || "—")} · due ${esc(p.dueAt || "—")} · ${esc(p.stage)}</div>
+                <div class="muted">YouTube: ${esc((db.videos.find(v => v.projectId === p.id) || {}).title || "none linked yet")}</div>
+                <div class="muted">Invoice: ${esc((db.invoices.find(i => i.projectId === p.id) || {}).number || "none yet")} ${(db.invoices.find(i => i.projectId === p.id) || {}).status ? "· " + (db.invoices.find(i => i.projectId === p.id) || {}).status : ""}</div>
+              </div>
+              <h3 style="margin-top:20px">Email follow-ups</h3>
+              <p class="help">Set a date. When it is due, Today reminds you. Draft follow-up copies into Email drafts — you still send in Gmail.</p>
+              <label>Next follow-up date</label>
+              <input id="fDate" type="date" value="${todayISO()}" />
+              <label>What to follow up about</label>
+              <input id="fNote" placeholder="Need B-roll / waiting on payment / confirm publish date" />
+              <div class="row" style="margin-top:8px">
+                <button class="btn secondary" id="addFollow">Add follow-up</button>
+              </div>
+              ${(p.followUps || []).length ? p.followUps.map(f => `
+                <div class="item">
+                  <div class="row">
+                    <span class="pill ${f.status==="Done"?"":"warn"}">${f.status}</span>
+                    <strong>${esc(f.date)}</strong>
+                  </div>
+                  <div class="muted">${esc(f.note || "")}</div>
+                  <div class="row" style="margin-top:8px">
+                    <button class="btn" data-fdraft="${f.id}">Draft follow-up email</button>
+                    <button class="btn secondary" data-fdone="${f.id}">Mark done</button>
+                    <button class="btn secondary" data-fdel="${f.id}">Remove</button>
+                  </div>
+                </div>`).join("") : "<p class='muted'>No follow-ups scheduled.</p>"}
+            ` : ""}
+          </div>
+          <div class="card">
+            <h2>Current projects</h2>
+            <p class="help">Arrived → Testing → Filming → Editing → Published</p>
+            <button class="btn secondary" id="loadInProcess" style="margin-bottom:12px">Load in-process jobs from invoice generator</button>
+            ${sorted.length ? `<table><tr><th>Project</th><th>Contact</th><th>Arrived</th><th>Due</th><th>Stage</th></tr>
+              ${sorted.map(row => `<tr data-popen="${row.id}" style="cursor:pointer">
+                <td>${esc(row.projectName)}<div class="muted">${esc(row.productName)} · ${esc(row.company)}</div></td>
+                <td>${esc(row.contactEmail || "—")}</td>
+                <td>${esc(row.arrivedAt || "—")}</td>
+                <td>${esc(row.dueAt || "—")}</td>
+                <td><span class="pill ${row.stage==="Published"?"":row.stage==="Pass"?"bad":"warn"}">${esc(row.stage)}</span></td>
+              </tr>`).join("")}</table>` : "<p class='muted'>No projects yet. Add a brand or Amazon video job.</p>"}
+          </div>
+        </div>
+      `);
+      const readProjectForm = (id) => ({
+        id: id || uid(),
+        type: document.getElementById("pType").value,
+        projectName: document.getElementById("pName").value.trim() || "Untitled project",
+        productName: document.getElementById("pProduct").value.trim(),
+        company: document.getElementById("pCompany").value.trim(),
+        contactEmail: document.getElementById("pEmail").value.trim(),
+        arrivedAt: document.getElementById("pArrived").value,
+        dueAt: document.getElementById("pDue").value,
+        stage: document.getElementById("pStage").value,
+        notes: document.getElementById("pNotes").value,
+        followUps: p ? (p.followUps || []) : []
+      });
+      bind("saveProject", () => {
+        const rec = readProjectForm(p ? p.id : "");
+        if (p) {
+          const i = db.projects.findIndex(x => x.id === p.id);
+          rec.followUps = p.followUps || [];
+          const prevStage = p.stage;
+          db.projects[i] = rec;
+          if (rec.stage !== prevStage) addStageFollowUp(db.projects[i], rec.stage);
+          selectedProjectId = rec.id;
+        } else {
+          db.projects.unshift(rec);
+          selectedProjectId = rec.id;
+          addStageFollowUp(rec, rec.stage);
+        }
+        save();
+        render();
+      });
+      bind("newProject", () => { selectedProjectId = null; render(); });
+      bind("loadInProcess", () => {
+        IN_PROCESS_JOBS.forEach(job => {
+          if (db.projects.some(x => x.projectName === job.projectName)) return;
+          db.projects.unshift({
+            id: uid(),
+            type: "Brand",
+            projectName: job.projectName,
+            productName: job.projectName,
+            company: job.company,
+            contactEmail: "",
+            arrivedAt: todayISO(),
+            dueAt: "",
+            stage: job.stage,
+            notes: job.notes + (job.amount ? " · typical invoice $" + job.amount : ""),
+            followUps: []
+          });
+        });
+        save();
+        render();
+      });
+      bind("delProject", () => {
+        db.projects = db.projects.filter(x => x.id !== p.id);
+        selectedProjectId = null;
+        save();
+        render();
+      });
+      bind("scriptFromProject", () => {
+        const sponsored = p.type !== "Other";
+        const d = draftFromWinners(p.projectName, { sponsored, product: p.productName || p.projectName, sponsor: p.company, investigation: p.projectName });
+        const rec = {
+          id: uid(),
+          title: p.projectName,
+          investigation: p.projectName,
+          altTitles: d.alts,
+          thumbnail: "",
+          brand: p.company,
+          sponsored,
+          scriptMode: sponsored ? "Sponsored robot" : "Educational",
+          stage: "Idea",
+          priority: "High",
+          hook: d.hook,
+          proof: d.proof,
+          cta: d.cta,
+          targetLength: d.length,
+          specs: [],
+          ginjaVeto: "",
+          notes: d.body,
+          createdAt: todayISO(),
+          projectId: p.id
+        };
+        db.videos.push(rec);
+        selectedVideoId = rec.id;
+        save();
+        view = "YouTube";
+        render();
+      });
+      bind("invFromProject", () => {
+        const issued = todayISO();
+        const inv = {
+          id: uid(),
+          number: nextInvoiceNumber(),
+          projectId: p.id,
+          company: p.company,
+          contactEmail: p.contactEmail,
+          billToAddress: "",
+          description: p.projectName,
+          lineItems: [
+            { description: "Dedicated Youtube Video", qty: 1, unitPrice: 4500 },
+            { description: "discount", qty: 1, unitPrice: -1000 }
+          ],
+          youtubeTitle: p.projectName,
+          youtubeUrl: "",
+          publishedAt: "",
+          accountHandle: "Pest and Lawn Ginja",
+          issuedAt: issued,
+          dueAt: addDaysISO(issued, 30),
+          status: "Draft",
+          payForm: "wire to chase",
+          notes: ""
+        };
+        db.settings.invoiceNextNumber = (Number(db.settings.invoiceNextNumber) || 104236) + 1;
+        db.invoices.unshift(inv);
+        selectedInvoiceId = inv.id;
+        save();
+        view = "Invoices";
+        render();
+      });
+      bind("addFollow", () => {
+        const date = document.getElementById("fDate").value;
+        const note = document.getElementById("fNote").value.trim();
+        if (!date) return;
+        p.followUps = p.followUps || [];
+        p.followUps.push({ id: uid(), date, note, status: "Due" });
+        save();
+        render();
+      });
+      document.querySelectorAll("[data-popen]").forEach(row => {
+        row.onclick = () => { selectedProjectId = row.dataset.popen; render(); };
+      });
+      document.querySelectorAll("[data-fdraft]").forEach(btn => {
+        btn.onclick = () => {
+          const f = p.followUps.find(x => x.id === btn.dataset.fdraft);
+          if (!p.contactEmail) {
+            alert("Add the company email on this project first.");
+            return;
+          }
+          const draft = {
+            id: uid(),
+            emailId: null,
+            mailbox: db.settings.defaultMailbox || PRIMARY_MAILBOX,
+            to: p.contactEmail,
+            subject: "Following up: " + p.projectName,
+            body: "Hi" + (p.company ? " " + p.company : "") + ",\n\nChecking in on " + p.projectName + (p.productName ? " (" + p.productName + ")" : "") + ".\n\nCurrent stage: " + p.stage + ".\n" + (f.note ? "\n" + f.note + "\n" : "") + "\nBest,\nJared\nPest and Lawn Ginja",
+            status: "Draft",
+            createdAt: todayISO()
+          };
+          db.drafts.unshift(draft);
+          f.status = "Drafted";
+          composeDraftId = draft.id;
+          save();
+          view = "Email";
+          render();
+        };
+      });
+      document.querySelectorAll("[data-fdone]").forEach(btn => {
+        btn.onclick = () => {
+          p.followUps.find(x => x.id === btn.dataset.fdone).status = "Done";
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-fdel]").forEach(btn => {
+        btn.onclick = () => {
+          p.followUps = p.followUps.filter(x => x.id !== btn.dataset.fdel);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderInvoices() {
+      const inv = selectedInvoiceId ? db.invoices.find(x => x.id === selectedInvoiceId) : null;
+      const projOpts = db.projects.map(pr => `<option value="${pr.id}" ${inv && inv.projectId===pr.id?"selected":""}>${esc(pr.projectName)}</option>`).join("");
+      const lines = (inv && inv.lineItems && inv.lineItems.length) ? inv.lineItems.concat([{description:"",qty:"",unitPrice:""},{description:"",qty:"",unitPrice:""}]) : [
+        { description: "Dedicated Youtube Video", qty: 1, unitPrice: 4500 },
+        { description: "discount", qty: 1, unitPrice: -1000 },
+        { description: "", qty: "", unitPrice: "" }
+      ].slice(0, 3);
+      while (lines.length < 3) lines.push({ description: "", qty: "", unitPrice: "" });
+      const previewInv = inv || { lineItems: lines, taxRate: db.settings.invoiceTaxRate || 0 };
+      const lineHtml = lines.slice(0, 3).map((li, i) => `
+        <div class="row" style="margin-bottom:6px">
+          <input id="liD${i}" placeholder="Line description" value="${esc(li.description || "")}" style="flex:2" />
+          <input id="liQ${i}" type="number" placeholder="Qty" value="${esc(li.qty === 0 ? 0 : (li.qty || ""))}" style="width:72px" />
+          <input id="liP${i}" step="0.01" placeholder="Unit price" value="${esc(li.unitPrice === 0 || li.unitPrice === "0" ? "0" : (li.unitPrice || ""))}" style="width:120px" />
+        </div>`).join("");
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>${inv ? "Edit invoice " + esc(inv.number) : "New invoice"}</h2>
+            <p class="help">Matches your 2026 Invoice Generator: Dedicated Youtube Video $4,500, discount −$1,000, payable by wire to Chase (also PayPal / Venmo / Ramp). Full banking prints on the invoice.</p>
+            <label>Invoice #</label>
+            <input id="iNum" value="${esc(inv ? inv.number : nextInvoiceNumber())}" />
+            <label>Linked project</label>
+            <select id="iProj"><option value="">— none —</option>${projOpts}</select>
+            <label>Bill TO (company)</label>
+            <input id="iCo" value="${esc(inv ? inv.company : "")}" />
+            <label>Bill-to address</label>
+            <textarea id="iAddr">${esc(inv ? (inv.billToAddress || "") : "")}</textarea>
+            <label>Bill-to email</label>
+            <input id="iEmail" value="${esc(inv ? inv.contactEmail : "")}" />
+            <label>Line items (qty × unit). Use a negative unit price for discount.</label>
+            ${lineHtml}
+            <label>Sales tax % (0 if none)</label>
+            <input id="iTax" type="number" step="0.01" value="${esc(inv && inv.taxRate != null ? inv.taxRate : (db.settings.invoiceTaxRate || 0))}" />
+            <p class="muted">Subtotal ${money(invoiceSubtotal(previewInv))} · tax ${money(invoiceTaxAmount(previewInv))} · total ${money(invoiceTotal(previewInv))}</p>
+            <label>YouTube video title (on invoice)</label>
+            <input id="iYt" value="${esc(inv ? (inv.youtubeTitle || "") : "")}" />
+            <label>YouTube link</label>
+            <input id="iLink" value="${esc(inv ? (inv.youtubeUrl || "") : "")}" />
+            <label>Published date</label>
+            <input id="iPub" type="date" value="${esc(inv ? (inv.publishedAt || "") : "")}" />
+            <label>Account handle</label>
+            <input id="iHandle" value="${esc(inv ? (inv.accountHandle || "Pest and Lawn Ginja") : "Pest and Lawn Ginja")}" />
+            <label>Submitted / issued</label>
+            <input id="iIssued" type="date" value="${esc(inv ? inv.issuedAt : todayISO())}" />
+            <label>Due date (default 30 days)</label>
+            <input id="iDue" type="date" value="${esc(inv ? inv.dueAt : addDaysISO(todayISO(), 30))}" />
+            <label>Status</label>
+            <select id="iStatus">${INVOICE_STATUSES.map(s => `<option ${(inv ? inv.status : "Draft")===s?"selected":""}>${s}</option>`).join("")}</select>
+            <label>Form of payment (from your generator book)</label>
+            <select id="iPay">${INVOICE_PAY_FORMS.map(s => `<option ${(inv ? (inv.payForm || "wire to chase") : "wire to chase")===s?"selected":""}>${s}</option>`).join("")}</select>
+            <label>Notes</label>
+            <textarea id="iNotes">${esc(inv ? inv.notes : "")}</textarea>
+            ${inv ? `<div class="item" style="margin-top:12px">
+              <h3>How they pay (prints on the invoice)</h3>
+              <p class="muted">The Amount Payable · Total · ${money(invoiceTotal(inv))}</p>
+              <p><strong>wire transfer info:</strong></p>
+              <pre class="secret" style="white-space:pre-wrap;margin:0">${esc(invoiceWireText())}</pre>
+              <p class="muted" style="margin-top:8px">Paypal and Venmo Friendly<br>${esc(db.settings.invoicePaypal)}<br>${esc(db.settings.invoiceVenmo)}</p>
+            </div>` : ""}
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveInv">Save invoice</button>
+              ${inv ? `<button class="btn secondary" id="printInv">Print / PDF</button>
+              <button class="btn secondary" id="draftInvEmail">Draft invoice email</button>
+              <button class="btn secondary" id="newInv">New</button>
+              <button class="btn secondary" id="delInv">Remove</button>` : ""}
+            </div>
+          </div>
+          <div class="card">
+            <h2>Invoice book</h2>
+            ${db.invoices.length ? `<table><tr><th>#</th><th>Company</th><th>Amount</th><th>Due</th><th>Status</th></tr>
+              ${db.invoices.map(row => `<tr data-iopen="${row.id}" style="cursor:pointer">
+                <td>${esc(row.number)}</td>
+                <td>${esc(row.company)}</td>
+                <td>${money(invoiceTotal(row))}</td>
+                <td>${esc(row.dueAt || "—")}</td>
+                <td><span class="pill ${row.status==="Paid"?"":"warn"}">${esc(row.status)}</span></td>
+              </tr>`).join("")}</table>` : "<p class='muted'>No invoices yet. Create one from a project (Aiper-style: Dedicated Youtube Video + optional discount).</p>"}
+            <h3 style="margin-top:20px">Letterhead (from your Aiper invoice)</h3>
+            <label>From name</label>
+            <input id="tName" value="${esc(db.settings.invoiceFromName)}" />
+            <label>Address</label>
+            <textarea id="tAddr">${esc(db.settings.invoiceAddress)}</textarea>
+            <label>Phone</label>
+            <input id="tPhone" value="${esc(db.settings.invoicePhone)}" />
+            <label>From email</label>
+            <input id="tEmail" value="${esc(db.settings.invoiceFromEmail)}" />
+            <label>Legal / payable (Small Ideas LLC)</label>
+            <input id="tLegal" value="${esc(db.settings.invoiceLegalName)}" />
+            <label>PayPal</label>
+            <input id="tPp" value="${esc(db.settings.invoicePaypal)}" />
+            <label>Venmo</label>
+            <input id="tVen" value="${esc(db.settings.invoiceVenmo)}" />
+            <label>Terms</label>
+            <input id="tTerms" value="${esc(db.settings.invoiceTerms)}" />
+            <label>Wire / ACH / SWIFT (prints on every invoice — this is how brands pay)</label>
+            <textarea id="tWire" style="min-height:160px">${esc(invoiceWireText())}</textarea>
+            <label>Next invoice number</label>
+            <input id="tNext" type="number" value="${esc(db.settings.invoiceNextNumber)}" />
+            <label>Default tax %</label>
+            <input id="tTax" type="number" step="0.01" value="${esc(db.settings.invoiceTaxRate || 0)}" />
+            <div class="row" style="margin-top:8px"><button class="btn secondary" id="saveTpl">Save template</button></div>
+            <h3 style="margin-top:20px">Upload more history</h3>
+            <p class="help">CSV/JSON import. PDF is not parsed here — I already read your Aiper Pro Club 2 invoice from Downloads.</p>
+            <input type="file" id="invFile" accept=".csv,.json,.txt,.pdf,.png,.jpg,.jpeg" />
+            ${db.settings.invoiceExampleName ? `<p class="muted">Last example file: ${esc(db.settings.invoiceExampleName)}</p>` : ""}
+          </div>
+        </div>
+      `);
+      const readInv = (id, number) => {
+        const lineItems = [0, 1, 2].map(i => ({
+          description: document.getElementById("liD" + i).value.trim(),
+          qty: document.getElementById("liQ" + i).value,
+          unitPrice: document.getElementById("liP" + i).value
+        })).filter(li => li.description || li.unitPrice);
+        const rec = {
+          id: id || uid(),
+          number: number || document.getElementById("iNum").value.trim() || nextInvoiceNumber(),
+          projectId: document.getElementById("iProj").value,
+          company: document.getElementById("iCo").value.trim(),
+          billToAddress: document.getElementById("iAddr").value,
+          contactEmail: document.getElementById("iEmail").value.trim(),
+          lineItems,
+          youtubeTitle: document.getElementById("iYt").value.trim(),
+          youtubeUrl: document.getElementById("iLink").value.trim(),
+          publishedAt: document.getElementById("iPub").value,
+          accountHandle: document.getElementById("iHandle").value.trim(),
+          issuedAt: document.getElementById("iIssued").value,
+          dueAt: document.getElementById("iDue").value,
+          status: document.getElementById("iStatus").value,
+          payForm: document.getElementById("iPay").value,
+          taxRate: Number(document.getElementById("iTax").value) || 0,
+          notes: document.getElementById("iNotes").value
+        };
+        rec.amount = invoiceTotal(rec);
+        rec.description = rec.youtubeTitle || (lineItems[0] && lineItems[0].description) || "";
+        return rec;
+      };
+      bind("saveInv", () => {
+        const rec = readInv(inv ? inv.id : "", inv ? inv.number : "");
+        if (!inv) {
+          db.invoices.unshift(rec);
+          const used = Number(rec.number);
+          const next = Number(db.settings.invoiceNextNumber) || 104236;
+          if (used >= next) db.settings.invoiceNextNumber = used + 1;
+        } else {
+          const i = db.invoices.findIndex(x => x.id === inv.id);
+          db.invoices[i] = rec;
+        }
+        selectedInvoiceId = rec.id;
+        addInvoiceUnpaidFollowUp(rec);
+        save();
+        render();
+      });
+      bind("newInv", () => { selectedInvoiceId = null; render(); });
+      bind("delInv", () => {
+        db.invoices = db.invoices.filter(x => x.id !== inv.id);
+        selectedInvoiceId = null;
+        save();
+        render();
+      });
+      bind("saveTpl", () => {
+        db.settings.invoiceFromName = document.getElementById("tName").value.trim();
+        db.settings.invoiceAddress = document.getElementById("tAddr").value;
+        db.settings.invoicePhone = document.getElementById("tPhone").value.trim();
+        db.settings.invoiceFromEmail = document.getElementById("tEmail").value.trim();
+        db.settings.invoiceLegalName = document.getElementById("tLegal").value.trim();
+        db.settings.invoicePaypal = document.getElementById("tPp").value.trim();
+        db.settings.invoiceVenmo = document.getElementById("tVen").value.trim();
+        db.settings.invoiceTerms = document.getElementById("tTerms").value.trim();
+        db.settings.invoiceWire = document.getElementById("tWire").value.trim() || DEFAULT_INVOICE_WIRE;
+        db.settings.invoiceNextNumber = Number(document.getElementById("tNext").value) || 104236;
+        db.settings.invoiceTaxRate = Number(document.getElementById("tTax").value) || 0;
+        save();
+        render();
+      });
+      bind("printInv", () => {
+        const items = (inv.lineItems && inv.lineItems.length) ? inv.lineItems : [{ description: inv.description, qty: 1, unitPrice: inv.amount }];
+        const rows = items.map(li => `<tr><td>${esc(li.description)}</td><td>${esc(li.qty)}</td><td>${money(li.unitPrice)}</td><td>${money(lineTotal(li))}</td></tr>`).join("");
+        const html = `<html><head><title>Invoice ${esc(inv.number)}</title><style>
+          body{font:15px/1.45 Segoe UI,sans-serif;padding:40px;color:#1c2418;max-width:720px}
+          h1{font-size:28px;margin:0 0 4px}
+          .muted{color:#5c6756}
+          table{width:100%;border-collapse:collapse;margin-top:20px}
+          th,td{border-bottom:1px solid #d9d3c4;padding:8px 6px;text-align:left}
+          th{font-size:12px;color:#5c6756}
+          .tot{font-size:18px;margin-top:16px}
+          pre{white-space:pre-wrap;font:inherit}
+        </style></head><body>
+          <p><strong>${esc(db.settings.invoiceFromName)}</strong><br>${esc(db.settings.invoiceAddress).replace(/\n/g,"<br>")}<br>${esc(db.settings.invoicePhone)}</p>
+          <h1>Invoice</h1>
+          <p class="muted">Submitted on ${esc(inv.issuedAt || "")}</p>
+          <p><strong>Bill TO</strong><br>${esc(inv.company || "—")}<br>${esc((inv.billToAddress||"").replace(/\n/g,"<br>"))}<br>${esc(inv.contactEmail || "")}</p>
+          <p><strong>Payable to</strong> ${esc(db.settings.invoiceFromName)} · <strong>Invoice #</strong> ${esc(inv.number)} · <strong>Due</strong> ${esc(inv.dueAt || "")}${inv.payForm ? " · <strong>Pay by</strong> " + esc(inv.payForm) : ""}</p>
+          <table><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr>${rows}</table>
+          ${invoiceTaxAmount(inv) ? `<p>Subtotal ${money(invoiceSubtotal(inv))}<br>Tax ${esc(inv.taxRate || 0)}% ${money(invoiceTaxAmount(inv))}</p>` : ""}
+          ${inv.publishedAt || inv.youtubeTitle || inv.youtubeUrl ? `<p>Published: ${esc(inv.publishedAt || "")}<br>Youtube Video: ${esc(inv.youtubeTitle || "")}<br>Link: ${esc(inv.youtubeUrl || "")}<br>Account Handle: ${esc(inv.accountHandle || "Pest and Lawn Ginja")}</p>` : ""}
+          <p class="tot">The Amount Payable &nbsp; Total &nbsp; <strong>${money(invoiceTotal(inv))}</strong></p>
+          <p><strong>wire transfer info:</strong><br><pre>${esc(invoiceWireText())}</pre></p>
+          <p>Paypal and Venmo Friendly<br>${esc(db.settings.invoicePaypal)}<br>${esc(db.settings.invoiceVenmo)}</p>
+          <p>Thank You<br>${esc(db.settings.invoiceTerms)}<br>${esc(inv.notes || "")}</p>
+        </body></html>`;
+        const w = window.open("", "_blank");
+        if (!w) { alert("Allow pop-ups to print."); return; }
+        w.document.write(html);
+        w.document.close();
+        w.focus();
+        w.print();
+      });
+      bind("draftInvEmail", () => {
+        if (!inv.contactEmail) {
+          alert("Add a bill-to email first.");
+          return;
+        }
+        const draft = {
+          id: uid(),
+          emailId: null,
+          mailbox: db.settings.invoiceFromEmail || PRIMARY_MAILBOX,
+          to: inv.contactEmail,
+          subject: "Invoice " + inv.number + " from Pest and Lawn Ginja",
+          body: "Hi,\n\nInvoice " + inv.number + " from Pest and Lawn Ginja is attached / below for " + (inv.youtubeTitle || inv.description || "the YouTube video") + " totaling " + money(invoiceTotal(inv)) + (inv.dueAt ? ". Payment is due " + inv.dueAt + " (" + (db.settings.invoiceTerms || "Payment is due within 30 days") + ")" : "") + ".\n\n" + invoicePaymentEmailBlock(inv) + "\n\nThank you,\nJared\nPest and Lawn Ginja",
+          status: "Draft",
+          createdAt: todayISO()
+        };
+        db.drafts.unshift(draft);
+        composeDraftId = draft.id;
+        save();
+        view = "Email";
+        render();
+      });
+      document.querySelectorAll("[data-iopen]").forEach(row => {
+        row.onclick = () => { selectedInvoiceId = row.dataset.iopen; render(); };
+      });
+      document.getElementById("invFile").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        db.settings.invoiceExampleName = file.name;
+        const name = file.name.toLowerCase();
+        if (name.endsWith(".json") || name.endsWith(".csv") || name.endsWith(".txt")) {
+          file.text().then(text => {
+            if (name.endsWith(".json")) {
+              try {
+                const parsed = JSON.parse(text);
+                const list = Array.isArray(parsed) ? parsed : (parsed.invoices || []);
+                list.forEach(row => {
+                  db.invoices.unshift({
+                    id: uid(),
+                    number: row.number || nextInvoiceNumber(),
+                    projectId: "",
+                    company: row.company || row.client || "",
+                    contactEmail: row.contactEmail || row.email || "",
+                    description: row.description || "",
+                    amount: row.amount || "",
+                    issuedAt: row.issuedAt || row.date || "",
+                    dueAt: row.dueAt || "",
+                    status: row.status || "Paid",
+                    notes: row.notes || "Imported history"
+                  });
+                });
+              } catch (err) {
+                alert("Could not read that JSON.");
+              }
+            } else if (name.endsWith(".csv")) {
+              const rows = [];
+              parseCsvInto(text, rows);
+              const header = (rows[0] || []).map(h => h.toLowerCase());
+              rows.slice(1).forEach(r => {
+                const get = (keys) => {
+                  for (const k of keys) {
+                    const i = header.findIndex(h => h.includes(k));
+                    if (i >= 0) return r[i];
+                  }
+                  return "";
+                };
+                db.invoices.unshift({
+                  id: uid(),
+                  number: get(["number", "invoice", "#"]) || nextInvoiceNumber(),
+                  projectId: "",
+                  company: get(["company", "client", "customer"]),
+                  contactEmail: get(["email", "mail"]),
+                  description: get(["desc", "product", "project"]),
+                  amount: get(["amount", "total", "paid"]),
+                  issuedAt: get(["issued", "date"]),
+                  dueAt: get(["due"]),
+                  status: get(["status"]) || "Paid",
+                  notes: "Imported history"
+                });
+              });
+            } else {
+              db.settings.invoicePaymentNote = (db.settings.invoicePaymentNote ? db.settings.invoicePaymentNote + "\n\n" : "") + text.slice(0, 4000);
+            }
+            save();
+            render();
+          });
+        } else {
+          save();
+          alert("Saved the filename " + file.name + ". Paste payment terms from that Drive file into the template box. PDF is not parsed.");
+          render();
+        }
+      };
+    }
+
+    function parseCsvInto(text, rows) {
+      let row = [];
+      let cell = "";
+      let q = false;
+      const push = () => { if (row.some(x => String(x).trim() !== "")) rows.push(row); };
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const n = text[i + 1];
+        if (c === '"' && q && n === '"') { cell += '"'; i++; continue; }
+        if (c === '"') { q = !q; continue; }
+        if (c === "," && !q) { row.push(cell); cell = ""; continue; }
+        if ((c === "\n" || c === "\r") && !q) {
+          if (c === "\r" && n === "\n") i++;
+          row.push(cell);
+          push();
+          row = [];
+          cell = "";
+          continue;
+        }
+        cell += c;
+      }
+      if (cell || row.length) { row.push(cell); push(); }
     }
 
     function renderShorts() {
@@ -687,7 +2461,10 @@
             <input id="sTitle" placeholder="Stop mowing wet grass if..." />
             <label>Moment to cut (timestamp + why)</label>
             <textarea id="sNotes"></textarea>
-            <div class="row" style="margin-top:12px"><button class="btn" id="addShort">Add short</button></div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="addShort">Add short</button>
+              <button class="btn secondary" id="shortsFromWinners">3 hooks + cut list from high-CTR videos</button>
+            </div>
           </div>
           <div class="card">
             <h2>Shorts board</h2>
@@ -716,6 +2493,11 @@
         save();
         render();
       });
+      bind("shortsFromWinners", () => {
+        generateShortsFromWinners();
+        save();
+        render();
+      });
       document.querySelectorAll("[data-ss]").forEach(sel => {
         sel.onchange = () => {
           db.shorts.find(s => s.id === sel.dataset.ss).status = sel.value;
@@ -736,25 +2518,21 @@
         <div class="card">
           <h2>How to use this</h2>
           <ol>
-            <li>Open <code>index.html</code> in Chrome or Edge. Bookmark it.</li>
-            <li>On <strong>Today</strong>, set your channel name. Download a backup JSON once a week.</li>
-            <li>Export analytics from YouTube Studio (Advanced mode table) and drop the CSV on <strong>Analytics</strong>. The secretary ranks videos and proposes “make more like this” ideas. You still write the script.</li>
-            <li>Move ideas onto the <strong>YouTube</strong> board. Script is the bottleneck — mark priority High so it appears on Today.</li>
-            <li>Paste brand emails on <strong>Email</strong>. Good / Maybe / No is a yard-care keyword check, not a legal review.</li>
-            <li>Log Amazon products on <strong>Amazon</strong> the day they arrive. Flip Received → Installed → Filmed → Published.</li>
-            <li>Plan <strong>Shorts</strong> from published pipeline videos or imported titles. You still cut and upload in Studio.</li>
+            <li>Run <code>npm start</code> and open <code>http://127.0.0.1:3456</code> (not a raw file:// page) so disk backup and Google OAuth work.</li>
+            <li>On <strong>Today</strong>, connect Gmail as pestandlawnginja@gmail.com (read-only). Pull inbox; write drafts here. The other two mailboxes can connect later. Sending stays locked unless you type AUTHORIZE SEND — and even then this app only marks status.</li>
+            <li>Connect YouTube with pestcontrolsales@gmail.com and pull CTR / impressions, or still drop a Studio CSV on <strong>Analytics</strong>.</li>
+            <li>On <strong>Inbox</strong>, email + Instagram DMs + project follow-ups sort by due date and yard-care fit.</li>
+            <li>On <strong>YouTube</strong>, lock the title first (CTR + curiosity, like the dethatcher: “I dethatched this newly sodded lawn.... was I wrong to do that?”). CLIP 1 is the first sentence of that title. Sponsored robots still start with title, then hook, then CLIP 1 engage, then “they asked for the test.” Specs: manufacturer site or Amazon listing only unless you mark Ginja veto. 80–90% educational, 10% comedy.</li>
+            <li>On <strong>Projects</strong>, changing stage creates the next follow-up. “Load in-process jobs from invoice generator” pulls Lymow, Aiper follow-up, Navimow X4, ECOVACS, Mowrator, UBHome, etc.</li>
+            <li>On <strong>Invoices</strong>, the generator default is Dedicated Youtube Video $4,500 minus $1,000 discount, form of payment wire to Chase, plus the full Chase wire block on print and email drafts.</li>
+            <li>On <strong>Shorts</strong>, generate 3 hook lines and a cut list from high-CTR longs. You still cut and upload in Studio.</li>
+            <li>Weekly digest lives on Today (copy or save as an email draft). Saves also write <code>data/crm-backup.json</code>. Copy to Drive after OAuth if you want a cloud copy.</li>
           </ol>
           <h3>What this will not do (on purpose)</h3>
           <ul>
-            <li>Log into YouTube, Gmail, Amazon, or Constant Contact.</li>
-            <li>Auto-send replies or auto-publish videos.</li>
+            <li>Send Gmail, send Instagram DMs, or publish YouTube. Drafts only until you authorize a send mark.</li>
+            <li>Scrape Instagram unofficially. Paste DMs until a Meta API exists.</li>
             <li>Run Lawn Masters Academy, CC360, or plant/fungus ID apps — keep those as a separate project.</li>
-            <li>Replace YouTube’s official “ideas” tools. When you are ready for live API stats, we can add a read-only Google OAuth app. That needs a Google Cloud project you own.</li>
-          </ul>
-          <h3>Next upgrades when you want them</h3>
-          <ul>
-            <li>Read-only YouTube Analytics API (impressions, CTR, traffic sources) instead of CSV.</li>
-            <li>Optional Gmail read-only label for inbound opportunities (still no send).</li>
           </ul>
         </div>
       `);
@@ -766,19 +2544,25 @@
     }
 
     function render() {
+      if (view === "Amazon") view = "Projects";
       renderNav();
       const map = {
         Today: renderToday,
+        Inbox: renderInbox,
         YouTube: renderYouTube,
         Analytics: renderAnalytics,
         Email: renderEmail,
-        Amazon: renderAmazon,
+        Instagram: renderInstagram,
+        Projects: renderProjects,
+        Invoices: renderInvoices,
         Shorts: renderShorts,
         Help: renderHelp
       };
       map[view]();
     }
     render();
+    persistToDisk();
+    hydrateFromDisk();
   </script>
 </body>
 </html>

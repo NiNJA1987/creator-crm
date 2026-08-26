@@ -1,0 +1,20 @@
+{
+  "name": "creator-crm",
+  "version": "1.0.0",
+  "description": "Local secretary for a **YouTube + Amazon influencer** workflow, plus **email and Instagram DMs**. Lawn Masters Academy is intentionally out of scope.",
+  "main": "index.js",
+  "directories": {
+    "example": "examples"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  }
+}
