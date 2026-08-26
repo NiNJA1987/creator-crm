@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.firebase/
+.firebaserc
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.wrangler/
+.dev.vars
+google-credentials.json
+token.json
+tokens/
+.DS_Store
+Thumbs.db

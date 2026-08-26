@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator CRM — Secretary</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fffdf8;
+      --ink: #1c2418;
+      --muted: #5c6756;
+      --line: #d9d3c4;
+      --accent: #2f6b3a;
+      --accent-soft: #e4f0e4;
+      --warn: #8a5a12;
+      --warn-soft: #f7ecd6;
+      --bad: #8b2e2e;
+      --bad-soft: #f6e4e4;
+      --good: #2f6b3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.02em; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+    nav button, .btn, select, input, textarea {
+      font: inherit;
+    }
+    nav button {
+      border: 1px solid transparent;
+      background: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #c5ddc7;
+    }
+    main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+    .grid { display: grid; gap: 16px; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) {
+      .cols-3, .cols-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 15px; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn.secondary { background: #ece7db; color: var(--ink); }
+    .btn.danger { background: var(--bad); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: white;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.bad { background: var(--bad-soft); color: var(--bad); }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .item h4 { margin: 0 0 4px; font-size: 14px; }
+    .drop {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      background: #faf7f0;
+    }
+    .help { font-size: 13px; color: var(--muted); }
+    .secret { margin-top: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Creator CRM</h1>
+      <p>Local secretary for YouTube + Amazon influencer — nothing sends or publishes</p>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"></main>
+  <script>
+    const KEY = "creator-crm-v1";
+    const VIEWS = ["Today", "YouTube", "Analytics", "Email", "Amazon", "Shorts", "Help"];
+    const VIDEO_STAGES = ["Idea", "Script", "Film", "Edit", "Publish", "Done"];
+    const EMAIL_STATUSES = ["New", "Reviewing", "Reply", "Opportunity", "Pass", "Archive"];
+    const AMAZON_STAGES = ["Received", "Installed", "Filmed", "Published", "Pass"];
+
+    let db = load();
+    let view = "Today";
+
+    function uid() {
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
+    }
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return emptyDb();
+    }
+    function emptyDb() {
+      return {
+        settings: { channelName: "Yard care channel", channelUrl: "" },
+        videos: [],
+        emails: [],
+        amazon: [],
+        shorts: [],
+        analytics: [],
+        ideas: []
+      };
+    }
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "creator-crm-backup.json";
+      a.click();
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const n = text[i + 1];
+        if (c === '"' && q && n === '"') { cell += '"'; i++; continue; }
+        if (c === '"') { q = !q; continue; }
+        if (c === "," && !q) { row.push(cell); cell = ""; continue; }
+        if ((c === "\n" || c === "\r") && !q) {
+          if (c === "\r" && n === "\n") i++;
+          row.push(cell);
+          if (row.some(x => x.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+          continue;
+        }
+        cell += c;
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    function norm(s) { return String(s || "").trim().toLowerCase(); }
+    function num(s) {
+      if (s == null || s === "") return 0;
+      const n = Number(String(s).replace(/%/g, "").replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : 0;
+    }
+    function findCol(headers, names) {
+      const h = headers.map(norm);
+      for (const name of names) {
+        const i = h.findIndex(x => x === name || x.includes(name));
+        if (i >= 0) return i;
+      }
+      return -1;
+    }
+    function importAnalyticsCsv(text) {
+      const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("CSV needs a header row and data.");
+      const headers = rows[0];
+      const titleI = findCol(headers, ["video title", "title", "content"]);
+      const idI = findCol(headers, ["video id", "video_id", "id"]);
+      const viewsI = findCol(headers, ["views"]);
+      const impI = findCol(headers, ["impressions"]);
+      const ctrI = findCol(headers, ["impressions click-through rate", "click-through rate", "ctr"]);
+      const avdI = findCol(headers, ["average view duration", "average view duration (seconds)"]);
+      const apvI = findCol(headers, ["average percentage viewed", "average percentage viewed (%)"]);
+      const pubI = findCol(headers, ["video publish time", "publish"]);
+      const watchI = findCol(headers, ["watch time (hours)", "watch time"]);
+      if (titleI < 0 && idI < 0) throw new Error("Could not find a title or video id column.");
+      const imported = [];
+      for (const r of rows.slice(1)) {
+        let ctr = num(r[ctrI]);
+        if (ctr > 1 && ctr <= 100) ctr = ctr / 100;
+        imported.push({
+          id: (idI >= 0 ? r[idI] : "") || uid(),
+          title: titleI >= 0 ? r[titleI] : "(untitled)",
+          views: viewsI >= 0 ? num(r[viewsI]) : 0,
+          impressions: impI >= 0 ? num(r[impI]) : 0,
+          ctr,
+          avgViewDuration: avdI >= 0 ? r[avdI] : "",
+          avgPctViewed: apvI >= 0 ? num(r[apvI]) : 0,
+          published: pubI >= 0 ? r[pubI] : "",
+          watchTimeHours: watchI >= 0 ? num(r[watchI]) : 0
+        });
+      }
+      db.analytics = imported;
+      generateIdeasFromWinners();
+      save();
+    }
+    function scoreVideo(v) {
+      const ctr = v.ctr || 0;
+      const views = v.views || 0;
+      const ret = (v.avgPctViewed || 0) / 100;
+      return ctr * Math.log10(Math.max(views, 10)) * (0.5 + Math.min(ret || 0.3, 1));
+    }
+    function winners(n = 5) {
+      return [...db.analytics].sort((a, b) => scoreVideo(b) - scoreVideo(a)).slice(0, n);
+    }
+    function generateIdeasFromWinners() {
+      const top = winners(5);
+      const existing = new Set(db.ideas.map(i => i.basedOn + "|" + i.angle));
+      const angles = [
+        ["Stronger hook", "Keep the topic, rewrite the first 8 seconds and title around the curiosity gap that likely drove CTR."],
+        ["Seasonal pivot", "Same problem, but timed to this month in yard care (heat, weeds, overseeding, winterization)."],
+        ["Shorts cut", "Pull the highest-retention moment into a 20–40s short that points back to the long video."]
+      ];
+      for (const v of top) {
+        for (const [angle, why] of angles) {
+          const key = v.id + "|" + angle;
+          if (existing.has(key)) continue;
+          db.ideas.push({
+            id: uid(),
+            title: angle + ": " + v.title,
+            basedOn: v.id,
+            basedOnTitle: v.title,
+            angle,
+            why: why + " Source CTR " + pct(v.ctr) + ", " + Math.round(v.views) + " views.",
+            status: "New"
+          });
+          existing.add(key);
+        }
+      }
+    }
+    function pct(n) {
+      if (!n) return "0%";
+      const x = n <= 1 ? n * 100 : n;
+      return x.toFixed(1) + "%";
+    }
+    function daysAgo(iso) {
+      if (!iso) return null;
+      const d = (Date.now() - new Date(iso).getTime()) / 86400000;
+      return Math.floor(d);
+    }
+    function fitEmail(subject, body) {
+      const t = (subject + " " + body).toLowerCase();
+      const good = ["lawn", "yard", "turf", "mower", "weed", "grass", "landscap", "fertiliz", "seed", "sprinkler", "outdoor"];
+      const bad = ["crypto", "seo guest post", "onlyfans", "weight loss", "casino", "forex"];
+      if (bad.some(w => t.includes(w))) return { fit: "No", reason: "Looks off-niche or spammy." };
+      if (good.some(w => t.includes(w))) return { fit: "Good", reason: "Mentions yard/lawn topics that match the channel." };
+      return { fit: "Maybe", reason: "Not clearly yard care — read before spending time." };
+    }
+
+    function secretaryItems() {
+      const items = [];
+      db.emails.filter(e => e.status === "New").forEach(e => {
+        items.push({ kind: "Email", tone: e.fit === "Good" ? "good" : e.fit === "No" ? "bad" : "warn", title: e.subject || "(no subject)", detail: e.from + " · fit: " + e.fit, go: "Email" });
+      });
+      db.amazon.forEach(d => {
+        const age = daysAgo(d.receivedAt);
+        if (d.stage === "Received" && age != null && age >= 7) {
+          items.push({ kind: "Amazon", tone: "warn", title: d.product, detail: "Received " + age + " days ago — still not marked installed", go: "Amazon" });
+        }
+        if (d.stage === "Filmed") {
+          items.push({ kind: "Amazon", tone: "warn", title: d.product, detail: "Filmed but not published", go: "Amazon" });
+        }
+        if (d.stage === "Installed") {
+          items.push({ kind: "Amazon", tone: "good", title: d.product, detail: "Installed — next is film the video", go: "Amazon" });
+        }
+      });
+      db.videos.filter(v => v.stage === "Script" && v.priority === "High").forEach(v => {
+        items.push({ kind: "YouTube", tone: "good", title: v.title, detail: "High-priority script waiting", go: "YouTube" });
+      });
+      db.videos.filter(v => v.stage === "Publish").forEach(v => {
+        items.push({ kind: "YouTube", tone: "warn", title: v.title, detail: "Ready to publish (you publish in YouTube Studio)", go: "YouTube" });
+      });
+      db.ideas.filter(i => i.status === "New").slice(0, 5).forEach(i => {
+        items.push({ kind: "Idea", tone: "good", title: i.title, detail: i.why, go: "Analytics" });
+      });
+      if (!db.analytics.length) {
+        items.push({ kind: "Analytics", tone: "warn", title: "No YouTube Studio export yet", detail: "Import a CSV so the secretary can rank what to make next.", go: "Analytics" });
+      }
+      return items;
+    }
+
+    function renderNav() {
+      document.getElementById("nav").innerHTML = VIEWS.map(v =>
+        `<button class="${v === view ? "active" : ""}" data-view="${v}">${v}</button>`
+      ).join("");
+      document.getElementById("nav").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        view = b.dataset.view;
+        render();
+      };
+    }
+    function el(html) {
+      document.getElementById("app").innerHTML = html;
+    }
+    function bind(id, fn) {
+      const n = document.getElementById(id);
+      if (n) n.addEventListener("click", fn);
+    }
+
+    function renderToday() {
+      const items = secretaryItems();
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>What to do next</h2>
+            <p class="help">This list is derived from your boards. It never emails, posts, or publishes.</p>
+            ${items.length ? items.map(i => `
+              <div class="item">
+                <span class="pill ${i.tone === "warn" ? "warn" : i.tone === "bad" ? "bad" : ""}">${i.kind}</span>
+                <h4>${esc(i.title)}</h4>
+                <div class="muted">${esc(i.detail)}</div>
+              </div>`).join("") : "<p class='muted'>Inbox zero. Add a video, email, or Amazon deal — or import analytics.</p>"}
+          </div>
+          <div class="card">
+            <h2>Channel</h2>
+            <label>Channel name</label>
+            <input id="chName" value="${esc(db.settings.channelName)}" />
+            <label>YouTube URL (optional)</label>
+            <input id="chUrl" value="${esc(db.settings.channelUrl)}" placeholder="https://youtube.com/@..." />
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="saveSettings">Save</button>
+              <button class="btn secondary" id="backup">Download backup JSON</button>
+              <button class="btn secondary" id="restore">Restore backup</button>
+              <input type="file" id="restoreFile" accept="application/json" hidden />
+            </div>
+            <p class="secret muted">Data stays in this browser (localStorage). Export a backup if you switch computers.</p>
+          </div>
+        </div>
+      `);
+      bind("saveSettings", () => {
+        db.settings.channelName = document.getElementById("chName").value;
+        db.settings.channelUrl = document.getElementById("chUrl").value;
+        save();
+        render();
+      });
+      bind("backup", downloadBackup);
+      bind("restore", () => document.getElementById("restoreFile").click());
+      document.getElementById("restoreFile").onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        f.text().then(t => { db = JSON.parse(t); save(); render(); });
+      };
+    }
+
+    function renderYouTube() {
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>Add video to pipeline</h2>
+            <label>Title</label>
+            <input id="vTitle" />
+            <label>Stage</label>
+            <select id="vStage">${VIDEO_STAGES.map(s => `<option>${s}</option>`).join("")}</select>
+            <label>Priority</label>
+            <select id="vPri"><option>High</option><option selected>Medium</option><option>Low</option></select>
+            <label>Script / notes</label>
+            <textarea id="vNotes" placeholder="Hook, problem, steps, CTA..."></textarea>
+            <div class="row" style="margin-top:12px"><button class="btn" id="addVideo">Add to board</button></div>
+          </div>
+          <div class="card">
+            <h2>Pipeline</h2>
+            <p class="help">Bottleneck order: script → film → publish. High-priority Script items show on Today.</p>
+            ${VIDEO_STAGES.map(stage => {
+              const list = db.videos.filter(v => v.stage === stage);
+              if (!list.length) return "";
+              return `<h3>${stage}</h3>` + list.map(v => `
+                <div class="item">
+                  <div class="row">
+                    <strong>${esc(v.title)}</strong>
+                    <span class="pill">${v.priority}</span>
+                    <select data-move="${v.id}">${VIDEO_STAGES.map(s => `<option ${s===v.stage?"selected":""}>${s}</option>`).join("")}</select>
+                    <button class="btn secondary" data-del="${v.id}">Remove</button>
+                  </div>
+                  ${v.notes ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${esc(v.notes)}</div>` : ""}
+                </div>`).join("");
+            }).join("") || "<p class='muted'>No videos yet.</p>"}
+          </div>
+        </div>
+      `);
+      bind("addVideo", () => {
+        const title = document.getElementById("vTitle").value.trim();
+        if (!title) return;
+        db.videos.push({
+          id: uid(),
+          title,
+          stage: document.getElementById("vStage").value,
+          priority: document.getElementById("vPri").value,
+          notes: document.getElementById("vNotes").value,
+          createdAt: todayISO()
+        });
+        save();
+        render();
+      });
+      document.querySelectorAll("[data-move]").forEach(sel => {
+        sel.onchange = () => {
+          const v = db.videos.find(x => x.id === sel.dataset.move);
+          v.stage = sel.value;
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          db.videos = db.videos.filter(x => x.id !== btn.dataset.del);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderAnalytics() {
+      const top = winners(8);
+      el(`
+        <div class="grid">
+          <div class="card">
+            <h2>Import YouTube Studio CSV</h2>
+            <p class="help">YouTube Studio → Analytics → Advanced mode → export table. CTR and impressions only exist in Studio; a public scrape cannot see them. This app reads the file on your computer and never uploads it.</p>
+            <div class="drop" id="drop">Drop CSV here or <button class="btn secondary" id="pickCsv">choose file</button>
+              <input type="file" id="csvFile" accept=".csv,text/csv" hidden /></div>
+            <p id="csvErr" class="pill bad" style="display:none;margin-top:8px"></p>
+          </div>
+          <div class="card">
+            <h2>What to make more of</h2>
+            <p class="help">Ranked by CTR × log(views) × retention when those columns exist. Use this to pivot: double down on patterns, do not copy titles blindly.</p>
+            ${top.length ? `<table><tr><th>Title</th><th>Views</th><th>CTR</th><th>Retention</th><th>Score</th></tr>
+              ${top.map(v => `<tr>
+                <td>${esc(v.title)}</td>
+                <td>${Math.round(v.views).toLocaleString()}</td>
+                <td>${pct(v.ctr)}</td>
+                <td>${v.avgPctViewed ? v.avgPctViewed.toFixed(1) + "%" : "—"}</td>
+                <td>${scoreVideo(v).toFixed(2)}</td>
+              </tr>`).join("")}</table>` : "<p class='muted'>Import a Studio export to rank videos.</p>"}
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="regen">Rebuild ideas from winners</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Idea queue (from winners)</h2>
+            ${db.ideas.length ? db.ideas.map(i => `
+              <div class="item">
+                <div class="row">
+                  <span class="pill">${esc(i.angle)}</span>
+                  <strong>${esc(i.title)}</strong>
+                  <select data-idea="${i.id}">
+                    ${["New","Queued","Scripted","Done","Skip"].map(s => `<option ${s===i.status?"selected":""}>${s}</option>`).join("")}
+                  </select>
+                  <button class="btn secondary" data-toboard="${i.id}">Send to YouTube board</button>
+                </div>
+                <div class="muted">${esc(i.why)}</div>
+              </div>`).join("") : "<p class='muted'>No ideas yet.</p>"}
+          </div>
+        </div>
+      `);
+      const err = document.getElementById("csvErr");
+      function handleFile(f) {
+        f.text().then(t => {
+          try {
+            importAnalyticsCsv(t);
+            err.style.display = "none";
+            render();
+          } catch (e) {
+            err.style.display = "inline-block";
+            err.textContent = e.message;
+          }
+        });
+      }
+      bind("pickCsv", () => document.getElementById("csvFile").click());
+      document.getElementById("csvFile").onchange = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+      const drop = document.getElementById("drop");
+      drop.ondragover = (e) => { e.preventDefault(); };
+      drop.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+      bind("regen", () => { generateIdeasFromWinners(); save(); render(); });
+      document.querySelectorAll("[data-idea]").forEach(sel => {
+        sel.onchange = () => {
+          db.ideas.find(i => i.id === sel.dataset.idea).status = sel.value;
+          save();
+        };
+      });
+      document.querySelectorAll("[data-toboard]").forEach(btn => {
+        btn.onclick = () => {
+          const i = db.ideas.find(x => x.id === btn.dataset.toboard);
+          db.videos.push({
+            id: uid(),
+            title: i.title,
+            stage: "Idea",
+            priority: "High",
+            notes: i.why + "\nBased on: " + i.basedOnTitle,
+            createdAt: todayISO()
+          });
+          i.status = "Queued";
+          save();
+          view = "YouTube";
+          render();
+        };
+      });
+    }
+
+    function renderEmail() {
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>Log an email / opportunity</h2>
+            <p class="help">Paste from your inbox. The app suggests a yard-care fit; you decide. It does not connect to Gmail and cannot send.</p>
+            <label>From</label>
+            <input id="eFrom" />
+            <label>Subject</label>
+            <input id="eSub" />
+            <label>Body / notes</label>
+            <textarea id="eBody"></textarea>
+            <div class="row" style="margin-top:12px"><button class="btn" id="addEmail">Triage</button></div>
+          </div>
+          <div class="card">
+            <h2>Inbox board</h2>
+            ${db.emails.length ? db.emails.map(e => `
+              <div class="item">
+                <div class="row">
+                  <span class="pill ${e.fit==="Good"?"":e.fit==="No"?"bad":"warn"}">${e.fit}</span>
+                  <strong>${esc(e.subject)}</strong>
+                </div>
+                <div class="muted">${esc(e.from)} · ${esc(e.reason)}</div>
+                ${e.body ? `<div class="secret">${esc(e.body).slice(0, 400)}</div>` : ""}
+                <div class="row" style="margin-top:8px">
+                  <select data-estatus="${e.id}">${EMAIL_STATUSES.map(s => `<option ${s===e.status?"selected":""}>${s}</option>`).join("")}</select>
+                  <button class="btn secondary" data-edel="${e.id}">Remove</button>
+                </div>
+              </div>`).join("") : "<p class='muted'>No emails logged.</p>"}
+          </div>
+        </div>
+      `);
+      bind("addEmail", () => {
+        const from = document.getElementById("eFrom").value.trim();
+        const subject = document.getElementById("eSub").value.trim();
+        const body = document.getElementById("eBody").value.trim();
+        if (!subject && !from) return;
+        const fit = fitEmail(subject, body);
+        db.emails.unshift({
+          id: uid(), from, subject, body, status: "New",
+          fit: fit.fit, reason: fit.reason, receivedAt: todayISO()
+        });
+        save();
+        render();
+      });
+      document.querySelectorAll("[data-estatus]").forEach(sel => {
+        sel.onchange = () => {
+          db.emails.find(e => e.id === sel.dataset.estatus).status = sel.value;
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-edel]").forEach(btn => {
+        btn.onclick = () => {
+          db.emails = db.emails.filter(e => e.id !== btn.dataset.edel);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderAmazon() {
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>New influencer deal</h2>
+            <label>Who sent it</label>
+            <input id="aWho" />
+            <label>Product</label>
+            <input id="aProduct" />
+            <label>Received</label>
+            <input id="aWhen" type="date" value="${todayISO()}" />
+            <label>Notes</label>
+            <textarea id="aNotes" placeholder="SKU, fee, deadline, tracking number..."></textarea>
+            <div class="row" style="margin-top:12px"><button class="btn" id="addDeal">Add deal</button></div>
+          </div>
+          <div class="card">
+            <h2>Deal tracker</h2>
+            <p class="help">Stages: who sent what → installed? → filmed? → published?</p>
+            ${db.amazon.length ? `<table><tr><th>Product</th><th>From</th><th>Received</th><th>Stage</th><th></th></tr>
+              ${db.amazon.map(d => `<tr>
+                <td>${esc(d.product)}<div class="muted">${esc(d.notes || "")}</div></td>
+                <td>${esc(d.sender)}</td>
+                <td>${esc(d.receivedAt)}</td>
+                <td><select data-astage="${d.id}">${AMAZON_STAGES.map(s => `<option ${s===d.stage?"selected":""}>${s}</option>`).join("")}</select></td>
+                <td><button class="btn secondary" data-adel="${d.id}">Remove</button></td>
+              </tr>`).join("")}</table>` : "<p class='muted'>No deals yet.</p>"}
+          </div>
+        </div>
+      `);
+      bind("addDeal", () => {
+        const product = document.getElementById("aProduct").value.trim();
+        if (!product) return;
+        db.amazon.push({
+          id: uid(),
+          sender: document.getElementById("aWho").value.trim(),
+          product,
+          receivedAt: document.getElementById("aWhen").value,
+          notes: document.getElementById("aNotes").value,
+          stage: "Received"
+        });
+        save();
+        render();
+      });
+      document.querySelectorAll("[data-astage]").forEach(sel => {
+        sel.onchange = () => {
+          db.amazon.find(d => d.id === sel.dataset.astage).stage = sel.value;
+          save();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-adel]").forEach(btn => {
+        btn.onclick = () => {
+          db.amazon = db.amazon.filter(d => d.id !== btn.dataset.adel);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderShorts() {
+      const published = db.videos.filter(v => v.stage === "Publish" || v.stage === "Done");
+      el(`
+        <div class="grid cols-2">
+          <div class="card">
+            <h2>Cut a short from existing content</h2>
+            <label>Source video</label>
+            <select id="sSrc">
+              <option value="">— pick from pipeline —</option>
+              ${published.map(v => `<option value="${v.id}">${esc(v.title)}</option>`).join("")}
+              ${db.analytics.slice(0, 30).map(v => `<option value="yt:${esc(v.id)}">${esc(v.title)}</option>`).join("")}
+            </select>
+            <label>Short title / hook</label>
+            <input id="sTitle" placeholder="Stop mowing wet grass if..." />
+            <label>Moment to cut (timestamp + why)</label>
+            <textarea id="sNotes"></textarea>
+            <div class="row" style="margin-top:12px"><button class="btn" id="addShort">Add short</button></div>
+          </div>
+          <div class="card">
+            <h2>Shorts board</h2>
+            ${db.shorts.length ? db.shorts.map(s => `
+              <div class="item">
+                <h4>${esc(s.title)}</h4>
+                <div class="muted">${esc(s.notes || "")}</div>
+                <div class="row" style="margin-top:8px">
+                  <select data-ss="${s.id}">${["Idea","Cut","Posted","Skip"].map(x => `<option ${x===s.status?"selected":""}>${x}</option>`).join("")}</select>
+                  <button class="btn secondary" data-sdel="${s.id}">Remove</button>
+                </div>
+              </div>`).join("") : "<p class='muted'>No shorts planned.</p>"}
+          </div>
+        </div>
+      `);
+      bind("addShort", () => {
+        const title = document.getElementById("sTitle").value.trim();
+        if (!title) return;
+        db.shorts.push({
+          id: uid(),
+          title,
+          source: document.getElementById("sSrc").value,
+          notes: document.getElementById("sNotes").value,
+          status: "Idea"
+        });
+        save();
+        render();
+      });
+      document.querySelectorAll("[data-ss]").forEach(sel => {
+        sel.onchange = () => {
+          db.shorts.find(s => s.id === sel.dataset.ss).status = sel.value;
+          save();
+        };
+      });
+      document.querySelectorAll("[data-sdel]").forEach(btn => {
+        btn.onclick = () => {
+          db.shorts = db.shorts.filter(s => s.id !== btn.dataset.sdel);
+          save();
+          render();
+        };
+      });
+    }
+
+    function renderHelp() {
+      el(`
+        <div class="card">
+          <h2>How to use this</h2>
+          <ol>
+            <li>Open <code>index.html</code> in Chrome or Edge. Bookmark it.</li>
+            <li>On <strong>Today</strong>, set your channel name. Download a backup JSON once a week.</li>
+            <li>Export analytics from YouTube Studio (Advanced mode table) and drop the CSV on <strong>Analytics</strong>. The secretary ranks videos and proposes “make more like this” ideas. You still write the script.</li>
+            <li>Move ideas onto the <strong>YouTube</strong> board. Script is the bottleneck — mark priority High so it appears on Today.</li>
+            <li>Paste brand emails on <strong>Email</strong>. Good / Maybe / No is a yard-care keyword check, not a legal review.</li>
+            <li>Log Amazon products on <strong>Amazon</strong> the day they arrive. Flip Received → Installed → Filmed → Published.</li>
+            <li>Plan <strong>Shorts</strong> from published pipeline videos or imported titles. You still cut and upload in Studio.</li>
+          </ol>
+          <h3>What this will not do (on purpose)</h3>
+          <ul>
+            <li>Log into YouTube, Gmail, Amazon, or Constant Contact.</li>
+            <li>Auto-send replies or auto-publish videos.</li>
+            <li>Run Lawn Masters Academy, CC360, or plant/fungus ID apps — keep those as a separate project.</li>
+            <li>Replace YouTube’s official “ideas” tools. When you are ready for live API stats, we can add a read-only Google OAuth app. That needs a Google Cloud project you own.</li>
+          </ul>
+          <h3>Next upgrades when you want them</h3>
+          <ul>
+            <li>Read-only YouTube Analytics API (impressions, CTR, traffic sources) instead of CSV.</li>
+            <li>Optional Gmail read-only label for inbound opportunities (still no send).</li>
+          </ul>
+        </div>
+      `);
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      renderNav();
+      const map = {
+        Today: renderToday,
+        YouTube: renderYouTube,
+        Analytics: renderAnalytics,
+        Email: renderEmail,
+        Amazon: renderAmazon,
+        Shorts: renderShorts,
+        Help: renderHelp
+      };
+      map[view]();
+    }
+    render();
+  </script>
+</body>
+</html>
