@@ -1,0 +1,13 @@
+{
+  "sectionId": "section-230yKN4SEl",
+  "recommendedPx": "1200 × 400 px",
+  "aspectRatio": "3:1",
+  "responsiveBgWidths": [768, 900, 1200],
+  "paddingTopBottomPx": 140,
+  "visibleHeightApproxPx": 375,
+  "mobileBehavior": "background-size: cover — crops sides on narrow viewports",
+  "headingDesktopPx": 95,
+  "headingMobilePx": 84,
+  "couldDeleteHero": false,
+  "note": "Ecommerce template requires hero slot; heading renamed to Lawn Masters Shop"
+}
