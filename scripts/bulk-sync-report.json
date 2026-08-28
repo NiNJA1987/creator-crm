@@ -1,0 +1,53 @@
+{
+  "deleted": [
+    {
+      "syncId": "460341774",
+      "name": "Unisex t-shirt"
+    }
+  ],
+  "republished": [
+    {
+      "id": "106766168",
+      "name": "Unisex Hoodie"
+    },
+    {
+      "id": "95166637",
+      "name": "Unisex Long Sleeve Tee"
+    },
+    {
+      "id": "95166632",
+      "name": "Unisex t-shirt"
+    },
+    {
+      "id": "95166630",
+      "name": "Unisex t-shirt"
+    },
+    {
+      "id": "95166628",
+      "name": "Unisex t-shirt"
+    }
+  ],
+  "failures": [
+    {
+      "action": "delete",
+      "p": {
+        "syncId": "460341630",
+        "name": "Unisex t-shirt"
+      }
+    },
+    {
+      "action": "publish",
+      "t": {
+        "id": "95166639",
+        "name": "Unisex t-shirt"
+      }
+    },
+    {
+      "action": "publish",
+      "t": {
+        "id": "95166638",
+        "name": "Unisex t-shirt"
+      }
+    }
+  ]
+}

@@ -1,43 +1,816 @@
 {
-  "timestamp": "2026-08-28T06:05:00.000Z",
-  "status": "blocked_credentials",
+  "timestamp": "2026-08-28T18:26:27.581Z",
   "shopBefore": {
-    "count": 42,
+    "count": 8,
     "countText": "42 products",
-    "source": "scripts/shop-audit.mjs",
-    "productsFile": "scripts/shop-audit.json"
+    "names": [
+      "Ginja Logo Sticker",
+      "Lawn Slayer Green Print Sticker",
+      "Lawn Slayer Green Print Sticker",
+      "Lawn Slayer Red print Sticker",
+      "Lawn Slayer Yellow Print Sticker",
+      "LMA Short-sleeve unisex t-shirt",
+      "LMA sticker - Green Logo",
+      "Long Sleeve Fitted Crew"
+    ],
+    "issues": {
+      "welcome": true,
+      "upsell": true,
+      "notFound404": 2
+    }
   },
-  "shopAfter": null,
+  "shopAfter": {
+    "count": 8,
+    "countText": "42 products",
+    "names": [
+      "Ginja Logo Sticker",
+      "Lawn Slayer Green Print Sticker",
+      "Lawn Slayer Green Print Sticker",
+      "Lawn Slayer Red print Sticker",
+      "Lawn Slayer Yellow Print Sticker",
+      "LMA Short-sleeve unisex t-shirt",
+      "LMA sticker - Green Logo",
+      "Long Sleeve Fitted Crew"
+    ],
+    "issues": {
+      "welcome": true,
+      "upsell": true,
+      "notFound404": 2
+    }
+  },
   "printful": {
-    "loginStatus": "failed - incorrect email or password (may use Google SSO)",
-    "templates": [],
-    "storeProductsBefore": [],
-    "storeProductsAfter": [],
-    "removed": [],
-    "published": [],
-    "failures": []
+    "templates": [
+      {
+        "id": "106766168",
+        "name": "Unisex Hoodie",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/106766168"
+      },
+      {
+        "id": "95166639",
+        "name": "Unisex t-shirt",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166639"
+      },
+      {
+        "id": "95166638",
+        "name": "Unisex t-shirt",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166638"
+      },
+      {
+        "id": "95166637",
+        "name": "Unisex Long Sleeve Tee",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166637"
+      },
+      {
+        "id": "95166636",
+        "name": "Long Sleeve Fitted Crew",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166636"
+      },
+      {
+        "id": "95166635",
+        "name": "Stainless Steel Water Bottle - Slay That Lawn - Pest and Lawn Ginja",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166635"
+      },
+      {
+        "id": "95166634",
+        "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn Green",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166634"
+      },
+      {
+        "id": "95166633",
+        "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn - Yellow Print",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166633"
+      },
+      {
+        "id": "95166632",
+        "name": "Unisex t-shirt",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166632"
+      },
+      {
+        "id": "95166630",
+        "name": "Unisex t-shirt",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166630"
+      },
+      {
+        "id": "95166628",
+        "name": "Unisex t-shirt",
+        "dtf": false,
+        "url": "https://www.printful.com/dashboard/product-templates/95166628"
+      }
+    ],
+    "deleted": [],
+    "republished": [],
+    "failures": [
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460347225",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460347225&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460347191",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460347191&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460347142",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460347142&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346976",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346976&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346955",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346955&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346930",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346930&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346863",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346863&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346846",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346846&filter[syncProductType]=all&filter[search]=&filter[page]=1&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346806",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346806&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346700",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346700&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346629",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346629&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346356",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346356&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346263",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346263&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460346150",
+          "name": "Unisex Staple T-Shirt | Bella + Canvas 3001",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460346150&filter[syncProductType]=all&filter[search]=&filter[page]=2&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345988",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345988&filter[syncProductType]=all&filter[search]=&filter[page]=3&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345848",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345848&filter[syncProductType]=all&filter[search]=&filter[page]=3&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345828",
+          "name": "Short-Sleeve Unisex T-Shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345828&filter[syncProductType]=all&filter[search]=&filter[page]=3&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345171",
+          "name": "Stainless Steel Water Bottle",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345171&filter[syncProductType]=all&filter[search]=&filter[page]=3&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345107",
+          "name": "Stainless Steel Water Bottle",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345107&filter[syncProductType]=all&filter[search]=&filter[page]=4&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460345057",
+          "name": "Stainless Steel Water Bottle",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460345057&filter[syncProductType]=all&filter[search]=&filter[page]=4&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460344345",
+          "name": "Long Sleeve Fitted Crew",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460344345&filter[syncProductType]=all&filter[search]=&filter[page]=5&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460344148",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460344148&filter[syncProductType]=all&filter[search]=&filter[page]=5&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460344026",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460344026&filter[syncProductType]=all&filter[search]=&filter[page]=5&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460343922",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460343922&filter[syncProductType]=all&filter[search]=&filter[page]=5&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342776",
+          "name": "Water bottle- Stainless Steel Green Print",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342776&filter[syncProductType]=all&filter[search]=&filter[page]=6&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342691",
+          "name": "Water Bottle Stainless Steel Red Print",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342691&filter[syncProductType]=all&filter[search]=&filter[page]=6&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342621",
+          "name": "Water Bottle Stainless Steel Yellow Print",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342621&filter[syncProductType]=all&filter[search]=&filter[page]=6&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342282",
+          "name": "Short-sleeve LMA unisex t-shirt Green Logo dark print",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342282&filter[syncProductType]=all&filter[search]=&filter[page]=6&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342259",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342259&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460342110",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460342110&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341999",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341999&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341890",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341890&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341774",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341774&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341630",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341630&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341537",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341537&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460341344",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460341344&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460339269",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460339269&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460339235",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460339235&filter[syncProductType]=all&filter[search]=&filter[page]=7&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460339214",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460339214&filter[syncProductType]=all&filter[search]=&filter[page]=8&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460339176",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460339176&filter[syncProductType]=all&filter[search]=&filter[page]=8&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460339126",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460339126&filter[syncProductType]=all&filter[search]=&filter[page]=8&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337368",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337368&filter[syncProductType]=all&filter[search]=&filter[page]=8&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337294",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337294&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337251",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337251&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337225",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337225&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337043",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337043&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460337008",
+          "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn - Yellow Print",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460337008&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336987",
+          "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn Green",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336987&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336967",
+          "name": "Stainless Steel Water Bottle - Slay That Lawn - Pest and Lawn Ginja",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336967&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336921",
+          "name": "Long Sleeve Fitted Crew",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336921&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336805",
+          "name": "Unisex Long Sleeve Tee",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336805&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336796",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336796&filter[syncProductType]=all&filter[search]=&filter[page]=9&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336773",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336773&filter[syncProductType]=all&filter[search]=&filter[page]=10&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336725",
+          "name": "Unisex Hoodie",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336725&filter[syncProductType]=all&filter[search]=&filter[page]=10&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "delete",
+        "product": {
+          "syncId": "460336126",
+          "name": "Unisex t-shirt",
+          "generating": false,
+          "editUrl": "https://www.printful.com/dashboard/sync/update?id=460336126&filter[syncProductType]=all&filter[search]=&filter[page]=10&filter[store]=13823594"
+        },
+        "error": "failed"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "106766168",
+          "name": "Unisex Hoodie",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/106766168"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166639",
+          "name": "Unisex t-shirt",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166639"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166638",
+          "name": "Unisex t-shirt",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166638"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166637",
+          "name": "Unisex Long Sleeve Tee",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166637"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish-skipped",
+        "template": {
+          "id": "95166636",
+          "name": "Long Sleeve Fitted Crew",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166636"
+        },
+        "error": "DTF not available on template"
+      },
+      {
+        "action": "publish-skipped",
+        "template": {
+          "id": "95166635",
+          "name": "Stainless Steel Water Bottle - Slay That Lawn - Pest and Lawn Ginja",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166635"
+        },
+        "error": "DTF not available on template"
+      },
+      {
+        "action": "publish-skipped",
+        "template": {
+          "id": "95166634",
+          "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn Green",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166634"
+        },
+        "error": "DTF not available on template"
+      },
+      {
+        "action": "publish-skipped",
+        "template": {
+          "id": "95166633",
+          "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn - Yellow Print",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166633"
+        },
+        "error": "DTF not available on template"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166632",
+          "name": "Unisex t-shirt",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166632"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166630",
+          "name": "Unisex t-shirt",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166630"
+        },
+        "error": "Publish button not found"
+      },
+      {
+        "action": "publish",
+        "template": {
+          "id": "95166628",
+          "name": "Unisex t-shirt",
+          "dtf": false,
+          "url": "https://www.printful.com/dashboard/product-templates/95166628"
+        },
+        "error": "Publish button not found"
+      }
+    ],
+    "storeProductsBefore": 91
   },
   "cc360": {
-    "loginStatus": "blocked - 2FA required (email ja***@lawnmastersacademy.com or phone +1*******624)",
-    "productsBefore": [],
-    "productsAfter": [],
-    "publishedToStore": [],
+    "productsChecked": 0,
+    "enabledOnline": 0,
+    "themeFixes": [],
     "failures": []
   },
+  "sampleProducts": [
+    {
+      "url": "https://lawnmastersacademy.com/product-details/product/6903a6f97e8ace0e3a2bbb34",
+      "title": "LMA Short-sleeve unisex t-shirt",
+      "img": "https://files.cdn.printful.com/files/073/073a98c7ecba30948db714fafb16bf86_preview.png",
+      "welcome": true
+    },
+    {
+      "url": "https://lawnmastersacademy.com/product-details/product/6903a6ed256b9be7672ac1f5",
+      "title": "Long Sleeve Fitted Crew",
+      "img": "https://files.cdn.printful.com/files/016/0165f28d4dd3cbf415f0317c9d8e65d9_preview.png",
+      "welcome": true
+    }
+  ],
   "summary": {
-    "shopCountBefore": 42,
-    "shopCountAfter": null,
-    "templatesTotal": null,
-    "storeProductsBefore": null,
-    "storeProductsAfter": null,
-    "removed": 0,
+    "shopCountBefore": 8,
+    "shopCountAfter": 8,
+    "deleted": 0,
     "republished": 0,
-    "printfulFailures": 1,
-    "cc360Failures": 1
-  },
-  "nextSteps": [
-    "Provide valid Printful credentials or API token (PRINTFUL_API_TOKEN from Printful → Settings → API)",
-    "Provide CC360 2FA code when prompted, or disable 2FA temporarily",
-    "Run: node scripts/printful-cc360-sync.mjs"
-  ]
+    "printfulFailures": 66,
+    "cc360ProductsChecked": 0,
+    "cc360EnabledOnline": 0,
+    "themeFixes": [],
+    "shopIssuesBefore": {
+      "welcome": true,
+      "upsell": true,
+      "notFound404": 2
+    },
+    "shopIssuesAfter": {
+      "welcome": true,
+      "upsell": true,
+      "notFound404": 2
+    }
+  }
 }

@@ -1,8 +1,8 @@
 {
   "countText": "42 products",
   "totalUnique": 42,
-  "totalScraped": 42,
-  "pages": 6,
+  "totalScraped": 50,
+  "pages": 7,
   "products": [
     {
       "name": "Ginja Logo Sticker",
