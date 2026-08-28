@@ -91,10 +91,30 @@ node scripts/printful-cc360-sync.mjs
 | CC360 Products | https://app.coursecreator360.com/v2/location/alOLqcX9l96UBB4cGfjF/payments/products |
 | Shop | https://lawnmastersacademy.com/shop |
 
-### Blockers Encountered (2026-08-28)
+### Working Credentials & Session Reuse (2026-08-28)
 
-1. **Printful:** `Jared@lawnmastersacademy.com` / provided password → "Oops, your email or password is incorrect". Account may use Google/Apple SSO instead of email/password.
-2. **CC360:** Login succeeds to 2FA screen — requires security code via email (ja***@lawnmastersacademy.com) or phone (+1*******624).
+- **Printful:** `pestcontrolsales@gmail.com` — use copied Chrome profile from Try Live tabs:
+  `cp -a ~/.config/google-chrome/. /tmp/chrome-playwright-profile/`
+- **CC360:** Session in same Chrome profile; location `alOLqcX9l96UBB4cGfjF`
+
+### Publish Wizard (Add to store → LeadConnector)
+
+1. Click **Add to store** on template detail page
+2. **Proceed to mockups** → click anchor **Choose mockups** (`[data-test="mockup-type-picker"] a.pf-btn-primary`)
+3. **Continue** (default 14 mockup previews selected)
+4. **Continue** through Details
+5. **Save product** on Pricing step (not "Publish")
+
+### Delete Store Product
+
+1. Row ⋮ menu → **Delete**
+2. Check **Yes, I want to delete the product from Printful**
+3. Click footer **Delete** link (`a.pf-btn-primary[href="javascript:"]`)
+
+### CC360 Shop Location
+
+- **Sites → Stores → Lawn Masters Shop** (`stores/3b6F2GenH1hGFORyM9Tj/pages`)
+- **Payments → Products:** 45 products; paginate to enable **Include in Online Store**
 
 ### What NOT to Do
 
