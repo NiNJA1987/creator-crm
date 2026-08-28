@@ -1,0 +1,107 @@
+# CC360 SMS/A2P Legal Page Updates — Prepared Content
+
+Entity: **Small Ideas LLC DBA Lawn Masters Academy** (EIN 03-0508894)  
+Location ID: `alOLqcX9l96UBB4cGfjF`
+
+---
+
+## 1. /optin — Section C (Opt-in Disclosure)
+
+### SMS Checkbox Label
+Opt in to Receive SMS Notifications, Alerts & Occasional Marketing Communication.
+
+### Checkbox Disclosure (adjacent to checkbox)
+I consent to receive text messages from Lawn Masters Academy about promotional offers, course updates, cart reminders, and occasional marketing communications at the phone number provided. Message frequency may vary. Message & data rates may apply. Text HELP for help, reply STOP to opt-out.
+
+### Footer / DBA Disclosure (below checkbox, with clickable links)
+Lawn Masters Academy is operated by **Small Ideas LLC** (EIN 03-0508894). See our [Privacy Policy](https://lawnmastersacademy.com/privacy-policy) and [Terms & Conditions](https://lawnmastersacademy.com/terms-and-conditions).
+
+### Form Settings (CC360 Form Builder)
+- [ ] SMS checkbox **unchecked by default**
+- [ ] SMS checkbox **NOT required** (form must submit without it checked)
+- [ ] Remove old disclosure: "Your Privacy is our priority. Your information will not be shared."
+
+---
+
+## 2. /privacy-policy — Section A (SMS / Text Messaging)
+
+Add section header: **SMS / Text Messaging**
+
+### TCR Non-Sharing Clause (paste verbatim)
+No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.
+
+### Information We Collect
+When you opt in to receive SMS messages from Lawn Masters Academy, we collect the following information through our opt-in form:
+- Phone number (required for messaging)
+- First and last name (used for personalized messaging)
+- Email address (optional, for account communications)
+- Any additional information you voluntarily provide on the opt-in form
+
+This information is collected solely to deliver the SMS messages you have consented to receive and to maintain a record of your consent. We retain this information for as long as you remain opted in, plus a reasonable period afterward to respond to support requests or comply with legal record-keeping requirements.
+
+### Data Security
+We protect user information through the following measures:
+- Encryption in transit (TLS / HTTPS for all data transmission between user devices, our website, and our service providers)
+- Access controls limiting data to authorized personnel on a need-to-know basis
+- Secure third-party processors including GoHighLevel (CRM and messaging platform), Twilio (SMS delivery), and Stripe (payment processing), each of which maintains industry-standard security certifications
+- Regular review of access logs and data handling practices
+
+No system is perfectly secure, but we treat user information with the same care we would expect for our own.
+
+### Opt-Out
+You may opt out of SMS messages at any time by replying STOP to any message. You will receive one final confirmation message and will not receive further SMS messages from us. To opt out by other means or if you have questions about opting out, contact us at support@lawnmastersacademy.com or 888.559.5296.
+
+### Contact
+For privacy questions related to our SMS program, contact us at support@lawnmastersacademy.com or 888.559.5296. Our mailing address is 1762 N 280 W, Orem, UT 84057.
+
+### Also Update
+- Add operator line: **Small Ideas LLC DBA Lawn Masters Academy**
+- Policy Last Updated: **August 2026**
+- Copyright: **© 2026 Lawn Masters Academy**
+- Mailing address in Contact section: **1762 N 280 W, Orem, UT 84057**
+
+---
+
+## 3. /terms-and-conditions — Section B (SMS Messaging Terms — 7 Clauses)
+
+Add section header: **SMS Messaging Terms**
+
+### Clause 1 — Business Identity / Program Description
+**Small Ideas LLC DBA Lawn Masters Academy SMS Alerts Program** — promotional offers, course updates, cart reminders, account notifications, and occasional marketing communications.
+
+### Clause 2 — STOP Opt-Out
+You can cancel the SMS service at any time. Just text "STOP" to the number from which you received messages. After you send the SMS message "STOP" to us, we will send you an SMS message to confirm that you have been unsubscribed. After this, you will no longer receive SMS messages from us. If you want to join again, just sign up as you did the first time and we will start sending SMS messages to you again.
+
+### Clause 3 — HELP Support
+If you are experiencing issues with the messaging program you can reply with the keyword HELP for more assistance, or you can get help directly at support@lawnmastersacademy.com or 888.559.5296.
+
+### Clause 4 — Carrier Liability
+Carriers are not liable for delayed or undelivered messages.
+
+### Clause 5 — Message Frequency and Rates
+Message and data rates may apply. Message frequency varies. If you have any questions about your text plan or data plan, it is best to contact your wireless provider.
+
+### Clause 6 — Privacy Policy Cross-Link
+If you have any questions regarding privacy, please read our privacy policy: https://lawnmastersacademy.com/privacy-policy
+
+### Clause 7 — Age Restriction (18+)
+You must be 18 years of age or older to use this SMS service.
+
+### Also Update
+- Fix FTFM typo in Section 1 → **LMA**
+- Replace CONSENT section:
+
+**CONSENT**
+
+Upon purchasing a course, virtual lawn assessment, or on-site assessment from LMA, you consent to receive emails about content updates, promotions, and various other newsletters. Email consent is separate from SMS consent. To receive text messages, you must separately opt in by checking the SMS consent box on our opt-in form at https://lawnmastersacademy.com/optin. SMS consent is not required to purchase any product or service.
+
+- Copyright: **© 2026 Lawn Masters Academy**
+
+---
+
+## Trust Center Campaign URLs
+- Privacy: https://lawnmastersacademy.com/privacy-policy
+- Terms: https://lawnmastersacademy.com/terms-and-conditions
+- Opt-in: https://lawnmastersacademy.com/optin
+
+**Do NOT submit campaign until all three pages verified PASS.**

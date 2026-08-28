@@ -1,0 +1,46 @@
+{
+  "optin": {
+    "url": "https://lawnmastersacademy.com/optin",
+    "status": "FAIL",
+    "passed": [
+      "STOP language",
+      "Terms link (hyphenated)",
+      "Message frequency varies",
+      "Msg data rates"
+    ],
+    "failed": [
+      "HELP language",
+      "Privacy Policy link (hyphenated)",
+      "Small Ideas LLC DBA",
+      "SMS checkbox optional (not required)"
+    ]
+  },
+  "privacy": {
+    "url": "https://lawnmastersacademy.com/privacy-policy",
+    "status": "FAIL",
+    "passed": [],
+    "failed": [
+      "SMS / Text Messaging section",
+      "TCR non-sharing clause",
+      "Small Ideas LLC operator",
+      "Aug 2026 last updated",
+      "Copyright 2026",
+      "Mailing address"
+    ]
+  },
+  "terms": {
+    "url": "https://lawnmastersacademy.com/terms-and-conditions",
+    "status": "FAIL",
+    "passed": [
+      "HELP clause"
+    ],
+    "failed": [
+      "SMS Messaging Terms section",
+      "Carrier Liability",
+      "Age Restriction 18+",
+      "No FTFM typo",
+      "Copyright 2026",
+      "Email vs SMS consent separation"
+    ]
+  }
+}
