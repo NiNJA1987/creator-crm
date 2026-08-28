@@ -1,0 +1,64 @@
+{
+  "home": {
+    "url": "https://lawnmastersacademy.com/",
+    "status": "FAIL",
+    "fail": [
+      "privacyLink",
+      "termsLink",
+      "no2023"
+    ]
+  },
+  "shop": {
+    "url": "https://lawnmastersacademy.com/shop",
+    "status": "FAIL",
+    "fail": [
+      "noMyStore",
+      "noHeyThere",
+      "privacyLink",
+      "termsLink"
+    ]
+  },
+  "privacy": {
+    "url": "https://lawnmastersacademy.com/privacy-policy",
+    "status": "FAIL",
+    "fail": [
+      "noSkeleton",
+      "sms"
+    ]
+  },
+  "terms": {
+    "url": "https://lawnmastersacademy.com/terms-and-conditions",
+    "status": "FAIL",
+    "fail": [
+      "noSkeleton",
+      "smsTerms"
+    ]
+  },
+  "optin": {
+    "url": "https://lawnmastersacademy.com/optin",
+    "status": "FAIL",
+    "fail": [
+      "privacyLink",
+      "help",
+      "smallIdeas",
+      "waitlist",
+      "smsOpt"
+    ]
+  },
+  "contact": {
+    "url": "https://lawnmastersacademy.com/contact",
+    "status": "FAIL",
+    "fail": [
+      "noSkeleton",
+      "no2023"
+    ]
+  },
+  "book": {
+    "url": "https://lawnmastersacademy.com/book-a-call",
+    "status": "FAIL",
+    "fail": [
+      "noSkeleton",
+      "no2023"
+    ]
+  }
+}

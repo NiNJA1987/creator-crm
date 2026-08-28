@@ -1,0 +1,44 @@
+{
+  "shop": {
+    "heyThere": true,
+    "ourProducts": false,
+    "myStore": false,
+    "lma": true,
+    "lmaShop": true,
+    "navWhite": 18,
+    "navBlack": 4,
+    "primaryGreen": true,
+    "storeBlue": true,
+    "sectionHey": true,
+    "sectionHero": true,
+    "title": "(none)"
+  },
+  "products": {
+    "heyThere": true,
+    "ourProducts": false,
+    "myStore": false,
+    "lma": true,
+    "lmaShop": true,
+    "navWhite": 18,
+    "navBlack": 4,
+    "primaryGreen": true,
+    "storeBlue": true,
+    "sectionHey": true,
+    "sectionHero": true,
+    "title": "(none)"
+  },
+  "cart": {
+    "heyThere": false,
+    "ourProducts": false,
+    "myStore": false,
+    "lma": true,
+    "lmaShop": true,
+    "navWhite": 17,
+    "navBlack": 4,
+    "primaryGreen": true,
+    "storeBlue": true,
+    "sectionHey": false,
+    "sectionHero": false,
+    "title": "(none)"
+  }
+}
