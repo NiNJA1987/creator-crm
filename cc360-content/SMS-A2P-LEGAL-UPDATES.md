@@ -1,6 +1,8 @@
 # CC360 SMS/A2P Legal Page Updates — Waitlist-Only (Academy NOT Launched)
 
-Entity: **Small Ideas LLC DBA Lawn Masters Academy** (EIN 03-0508894)  
+**Trust Center (internal — NOT public website):** Small Ideas LLC DBA Lawn Masters Academy (EIN 03-0508894)  
+**Public website:** Use **Lawn Masters Academy** only — no LLC/DBA wording, no street address on public pages.
+
 Location ID: `alOLqcX9l96UBB4cGfjF`
 
 **CRITICAL:** Academy is NOT live. No courses available. No funnel/course automations. SMS is for waitlist/launch/support/shop only.
@@ -27,8 +29,10 @@ Opt in to receive optional SMS updates (waiting list, launch announcements, and 
 ### Checkbox Disclosure (adjacent to checkbox)
 I consent to receive text messages from Lawn Masters Academy about waiting list updates, academy launch announcements (when available), book-a-call and coaching inquiry follow-ups, and shop/merch cart reminders at the phone number provided. The academy is not yet launched; these messages do not include course delivery or enrollment funnels. Message frequency may vary. Message & data rates may apply. Text HELP for help, reply STOP to opt-out.
 
-### Footer / DBA Disclosure (below checkbox, with clickable links)
-Lawn Masters Academy is operated by **Small Ideas LLC** (EIN 03-0508894). See our [Privacy Policy](https://lawnmastersacademy.com/privacy-policy) and [Terms & Conditions](https://lawnmastersacademy.com/terms-and-conditions).
+### Footer Disclosure (below checkbox, with clickable links)
+See our [Privacy Policy](https://lawnmastersacademy.com/privacy-policy) and [Terms & Conditions](https://lawnmastersacademy.com/terms-and-conditions).
+
+**Do NOT include on public site:** Small Ideas LLC, DBA, EIN, or physical mailing address.
 
 ### Form Settings (CC360 Form Builder)
 - [ ] SMS checkbox **unchecked by default**
@@ -66,13 +70,14 @@ No system is perfectly secure, but we treat user information with the same care 
 You may opt out of SMS messages at any time by replying STOP to any message. You will receive one final confirmation message and will not receive further SMS messages from us. To opt out by other means or if you have questions about opting out, contact us at support@lawnmastersacademy.com or 888.559.5296.
 
 ### Contact
-For privacy questions related to our SMS program, contact us at support@lawnmastersacademy.com or 888.559.5296. Our mailing address is 1762 N 280 W, Orem, UT 84057.
+For privacy questions related to our SMS program, contact Lawn Masters Academy at support@lawnmastersacademy.com or 888.559.5296.
+
+**Do NOT include on public site:** LLC/DBA entity name, EIN, or physical mailing address.
 
 ### Also Update
-- Add operator line: **Small Ideas LLC DBA Lawn Masters Academy**
+- Operator line (public): **Lawn Masters Academy**
 - Policy Last Updated: **August 2026**
 - Copyright: **© 2026 Lawn Masters Academy**
-- Mailing address in Contact section: **1762 N 280 W, Orem, UT 84057**
 
 ---
 
@@ -81,7 +86,7 @@ For privacy questions related to our SMS program, contact us at support@lawnmast
 Add section header: **SMS Messaging Terms**
 
 ### Clause 1 — Business Identity / Program Description
-**Small Ideas LLC DBA Lawn Masters Academy SMS Alerts Program** — waiting list updates, academy launch announcements (when available), book-a-call and coaching inquiry follow-ups, and shop/merch cart reminders. The academy is not yet launched; these messages do not include course delivery or enrollment funnels.
+**Lawn Masters Academy SMS Alerts Program** — waiting list updates, academy launch announcements (when available), book-a-call and coaching inquiry follow-ups, and shop/merch cart reminders. The academy is not yet launched; these messages do not include course delivery or enrollment funnels.
 
 ### Clause 2 — STOP Opt-Out
 You can cancel the SMS service at any time. Just text "STOP" to the number from which you received messages. After you send the SMS message "STOP" to us, we will send you an SMS message to confirm that you have been unsubscribed. After this, you will no longer receive SMS messages from us. If you want to join again, just sign up as you did the first time and we will start sending SMS messages to you again.
