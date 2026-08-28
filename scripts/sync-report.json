@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-08-28T06:05:00.000Z",
+  "status": "blocked_credentials",
+  "shopBefore": {
+    "count": 42,
+    "countText": "42 products",
+    "source": "scripts/shop-audit.mjs",
+    "productsFile": "scripts/shop-audit.json"
+  },
+  "shopAfter": null,
+  "printful": {
+    "loginStatus": "failed - incorrect email or password (may use Google SSO)",
+    "templates": [],
+    "storeProductsBefore": [],
+    "storeProductsAfter": [],
+    "removed": [],
+    "published": [],
+    "failures": []
+  },
+  "cc360": {
+    "loginStatus": "blocked - 2FA required (email ja***@lawnmastersacademy.com or phone +1*******624)",
+    "productsBefore": [],
+    "productsAfter": [],
+    "publishedToStore": [],
+    "failures": []
+  },
+  "summary": {
+    "shopCountBefore": 42,
+    "shopCountAfter": null,
+    "templatesTotal": null,
+    "storeProductsBefore": null,
+    "storeProductsAfter": null,
+    "removed": 0,
+    "republished": 0,
+    "printfulFailures": 1,
+    "cc360Failures": 1
+  },
+  "nextSteps": [
+    "Provide valid Printful credentials or API token (PRINTFUL_API_TOKEN from Printful → Settings → API)",
+    "Provide CC360 2FA code when prompted, or disable 2FA temporarily",
+    "Run: node scripts/printful-cc360-sync.mjs"
+  ]
+}

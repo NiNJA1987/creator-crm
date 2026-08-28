@@ -1,0 +1,260 @@
+{
+  "countText": "42 products",
+  "totalUnique": 42,
+  "totalScraped": 42,
+  "pages": 6,
+  "products": [
+    {
+      "name": "Ginja Logo Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a79df83f806cb8c9a884",
+      "img": "https://files.cdn.printful.com/files/7c1/7c1f9b81fa00ec33af3de88a923b79c9_preview.png"
+    },
+    {
+      "name": "Lawn Slayer Green Print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7a8c002bff4d075826f",
+      "img": "https://files.cdn.printful.com/files/0c6/0c618ede004f55ef226a6793d9b806e9_preview.png"
+    },
+    {
+      "name": "Lawn Slayer Green Print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7bc0e1740b355668911",
+      "img": "https://files.cdn.printful.com/files/3cf/3cfc4f0796d655ac3893c9b60ad73710_preview.png"
+    },
+    {
+      "name": "Lawn Slayer Red print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7b79b56610a9bc01b3a",
+      "img": "https://files.cdn.printful.com/files/a36/a36e6883377a74baa9f0666cdca2f591_preview.png"
+    },
+    {
+      "name": "Lawn Slayer Yellow Print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7b9f83f804c10c9acf9",
+      "img": "https://files.cdn.printful.com/files/8f0/8f0cfbef3c2b0b89423236b126c75348_preview.png"
+    },
+    {
+      "name": "LMA Short-sleeve unisex t-shirt",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6f97e8ace0e3a2bbb34",
+      "img": "https://files.cdn.printful.com/files/073/073a98c7ecba30948db714fafb16bf86_preview.png"
+    },
+    {
+      "name": "LMA sticker - Green Logo",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a798d714a44593c3da9a",
+      "img": "https://files.cdn.printful.com/files/6fb/6fbc1d6cd736752706d996a754f93644_preview.png"
+    },
+    {
+      "name": "Long Sleeve Fitted Crew",
+      "price": "$28.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6ed256b9be7672ac1f5",
+      "img": "https://files.cdn.printful.com/files/867/8672718f03926bef3f4768dea6fe4560_preview.png"
+    },
+    {
+      "name": "Long Sleeve with Red Lawn Slayer Print",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a72df6d914ab6f015b5b",
+      "img": "https://files.cdn.printful.com/files/cf6/cf66a8c71a16d13377cb2946d04634b7_preview.png"
+    },
+    {
+      "name": "Men’s Long Sleeve Shirt",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a720d714a4664fc3ce53",
+      "img": "https://files.cdn.printful.com/files/0a6/0a6d0100069b618b429fa242b2ae8f3f_preview.png"
+    },
+    {
+      "name": "Men’s Long Sleeve Shirt",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a72759c9634897afa46e",
+      "img": "https://files.cdn.printful.com/files/4e3/4e3f75b8e47f0e2e0c0f861f64de7dd9_preview.png"
+    },
+    {
+      "name": "Men’s Long Sleeve Shirt with Red Slay That Lawn Print",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a73b5daf722145356c1e",
+      "img": "https://files.cdn.printful.com/files/c50/c501dcc3effc26720100594fb3589fc3_preview.png"
+    },
+    {
+      "name": "Men’s Long Sleeve Shirt Yellow Slay That Lawn Print",
+      "price": "$21.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a734edaded1cc5726741",
+      "img": "https://files.cdn.printful.com/files/a2b/a2b0c04dbc59753a36594c203272d6ee_preview.png"
+    },
+    {
+      "name": "Short-sleeve LMA unisex t-shirt Green LMA Logo White print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a788d714a4c2eec3d8c2",
+      "img": "https://files.cdn.printful.com/files/71e/71eaff8bac4506a53d21d12c2c18419f_preview.png"
+    },
+    {
+      "name": "Short-sleeve LMA unisex t-shirt Green Logo dark print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a790f83f802f31c9a76b",
+      "img": "https://files.cdn.printful.com/files/a84/a84767bed30c8a74c7e8e9e3a1db9f5c_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex Red Lawn Slayer Print",
+      "price": "$21.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a74259c9631a9cafa616",
+      "img": "https://files.cdn.printful.com/files/f03/f0382196a319be27e5211e0ac65cc2e2_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a71459c9632f47afa2dd",
+      "img": "https://files.cdn.printful.com/files/66f/66f856cbc1621e1f6896523a80172480_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a709c4f7a552ea3416a6",
+      "img": "https://files.cdn.printful.com/files/e85/e85905a129cd3ffe3dc1d9c4161fbcf5_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7010e17406adb6676a5",
+      "img": "https://files.cdn.printful.com/files/073/073a98c7ecba30948db714fafb16bf86_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Ginja Logo dark print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a76a3016bb69aa8c6378",
+      "img": "https://files.cdn.printful.com/files/02f/02f51fe1e953fc61f6fa1eace1bcab15_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Ginja logo dark print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a761c4f7a52f6b341e39",
+      "img": "https://files.cdn.printful.com/files/057/057c066e7b3d7b18f356b6f3737a7bf9_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Ginja Logo Yellow Print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a757cfd42d1ac259198f",
+      "img": "https://files.cdn.printful.com/files/653/653e5da13d7b0f7b52b5c7c759463981_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Green Slay that Lawn Print",
+      "price": "$21.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a777cfd42d7359591ca2",
+      "img": "https://files.cdn.printful.com/files/6fe/6fe1fe5e4e0302d0fb3c98af57a055ec_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Red Slay That Lawn Print",
+      "price": "$21.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a770f83f8009bbc9a468",
+      "img": "https://files.cdn.printful.com/files/01f/01f1cc9134017b7bfdc1885dedba56b1_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt w/ Green Print",
+      "price": "$21.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7510e17401bc9667e4e",
+      "img": "https://files.cdn.printful.com/files/2d0/2d018d2359f69c28b1729485c82806f0_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt with Yellow Lawn Slayer Print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a748c002bf43f2757ac4",
+      "img": "https://files.cdn.printful.com/files/d1f/d1f7fce45521af46bd71bbe1cbccc802_preview.png"
+    },
+    {
+      "name": "Short-sleeve unisex t-shirt Yellow Slay That Lawn Print",
+      "price": "$23.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a77ead915e6e1ac2c6bb",
+      "img": "https://files.cdn.printful.com/files/ddf/ddf2037df4a6847c3e9a9f74aa116c80_preview.png"
+    },
+    {
+      "name": "Slay That Lawn Ginja Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a79a48ed423da1b4f085",
+      "img": "https://files.cdn.printful.com/files/7ef/7effeaf39985fea33cf843b065fbb4f2_preview.png"
+    },
+    {
+      "name": "Slay That Lawn GREEN print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7a53016bb7ace8c6916",
+      "img": "https://files.cdn.printful.com/files/042/042a85d6ebca2e7f2175398594fc6a8e_preview.png"
+    },
+    {
+      "name": "Slay That Lawn RED print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7a27e8ace935f2bc803",
+      "img": "https://files.cdn.printful.com/files/535/53543af4d488b0cd06dd9b64edaa1f35_preview.png"
+    },
+    {
+      "name": "Slay That Lawn Yellow Print Sticker",
+      "price": "$3.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7bec002bf1068758594",
+      "img": "https://files.cdn.printful.com/files/4cf/4cff49df4ab2dd3a7ff6701853abb088_preview.png"
+    },
+    {
+      "name": "Socks",
+      "price": "$11.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7c1f83f806bb5c9ad9d",
+      "img": "https://files.cdn.printful.com/files/709/70919956ea2adcd1d57df0d199822a02_preview.png"
+    },
+    {
+      "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn - Yellow Print",
+      "price": "$25.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6f61e88f084fb39daf7",
+      "img": "https://files.cdn.printful.com/files/e45/e45c522e3f0f1d48b1634b87661a855d_preview.png"
+    },
+    {
+      "name": "Stainless Steel Water Bottle - Ginja Slay That Lawn Green",
+      "price": "$25.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6f4c4f7a5780b34157e",
+      "img": "https://files.cdn.printful.com/files/dab/dababd0b64182e5bda46d5055ca3f5fa_preview.png"
+    },
+    {
+      "name": "Stainless Steel Water Bottle - Slay That Lawn - Pest and Lawn Ginja",
+      "price": "$25.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6f27e8ace33fe2bbab9",
+      "img": "https://files.cdn.printful.com/files/0e7/0e779b87aaa16ea86222d57f2846dcac_preview.png"
+    },
+    {
+      "name": "Unisex Long Sleeve Tee",
+      "price": "$23.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a71a9b56610820c00a1c",
+      "img": "https://files.cdn.printful.com/files/9d9/9d91b60897a3bf8a9cf201bce6b03764_preview.png"
+    },
+    {
+      "name": "Unisex Long Sleeve Tee | Bella + Canvas 3501",
+      "price": "$33.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6eaf83f807171c997e9",
+      "img": "https://files.cdn.printful.com/files/fff/ffffd3ef4c1c0eb2acee8e47ed8ee917_preview.png"
+    },
+    {
+      "name": "Unisex Staple T-Shirt | Bella + Canvas 3001",
+      "price": "$22.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a6dcc4f7a570ee341221",
+      "img": "https://files.cdn.printful.com/files/fc1/fc1a0daac61b623a6dc77c309cc8d8b1_preview.png"
+    },
+    {
+      "name": "Water Bottle Stainless Steel Red Print",
+      "price": "$20.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7ae5daf728ddd357828",
+      "img": "https://files.cdn.printful.com/files/b41/b415654e2c10a11436f3de131acf1959_preview.png"
+    },
+    {
+      "name": "Water Bottle Stainless Steel Yellow Print",
+      "price": "$20.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7b1256b9b10dd2ad5c3",
+      "img": "https://files.cdn.printful.com/files/0e7/0e779b87aaa16ea86222d57f2846dcac_preview.png"
+    },
+    {
+      "name": "Water bottle- Stainless Steel Green Print",
+      "price": "$20.00",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7ab3016bb58ec8c69e1",
+      "img": "https://files.cdn.printful.com/files/339/339d74bc19915c38490b9301ade4e11f_preview.png"
+    },
+    {
+      "name": "White glossy mug",
+      "price": "$11.50",
+      "href": "https://lawnmastersacademy.com/product-details/product/6903a7b4e21e779eefc6fb17",
+      "img": "https://files.cdn.printful.com/files/22e/22e1e56a273faa06679867fe5292cbe4_preview.png"
+    }
+  ]
+}
