@@ -1,17 +1,31 @@
-# CC360 SMS/A2P Legal Page Updates — Prepared Content
+# CC360 SMS/A2P Legal Page Updates — Waitlist-Only (Academy NOT Launched)
 
 Entity: **Small Ideas LLC DBA Lawn Masters Academy** (EIN 03-0508894)  
 Location ID: `alOLqcX9l96UBB4cGfjF`
+
+**CRITICAL:** Academy is NOT live. No courses available. No funnel/course automations. SMS is for waitlist/launch/support/shop only.
+
+---
+
+## A2P Campaign Use Case (Trust Center)
+
+**Allowed:** Waiting-list updates, academy launch announcements (when ready), book-a-call/coaching inquiry follow-ups, shop/merch cart reminders (if accurate).
+
+**NOT allowed:** Course funnel delivery, "enroll now," ongoing course content, implying courses are currently available.
+
+Sample message examples (when academy not launched):
+- "Lawn Masters Academy: You're on our waiting list. We'll text you when the academy launches. Msg & data rates may apply. Reply STOP to opt out, HELP for help."
+- "Lawn Masters Academy: Thanks for your coaching inquiry — we'll follow up soon. Reply STOP to opt out."
 
 ---
 
 ## 1. /optin — Section C (Opt-in Disclosure)
 
 ### SMS Checkbox Label
-Opt in to Receive SMS Notifications, Alerts & Occasional Marketing Communication.
+Opt in to receive optional SMS updates (waiting list, launch announcements, and support).
 
 ### Checkbox Disclosure (adjacent to checkbox)
-I consent to receive text messages from Lawn Masters Academy about promotional offers, course updates, cart reminders, and occasional marketing communications at the phone number provided. Message frequency may vary. Message & data rates may apply. Text HELP for help, reply STOP to opt-out.
+I consent to receive text messages from Lawn Masters Academy about waiting list updates, academy launch announcements (when available), book-a-call and coaching inquiry follow-ups, and shop/merch cart reminders at the phone number provided. The academy is not yet launched; these messages do not include course delivery or enrollment funnels. Message frequency may vary. Message & data rates may apply. Text HELP for help, reply STOP to opt-out.
 
 ### Footer / DBA Disclosure (below checkbox, with clickable links)
 Lawn Masters Academy is operated by **Small Ideas LLC** (EIN 03-0508894). See our [Privacy Policy](https://lawnmastersacademy.com/privacy-policy) and [Terms & Conditions](https://lawnmastersacademy.com/terms-and-conditions).
@@ -31,13 +45,13 @@ Add section header: **SMS / Text Messaging**
 No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.
 
 ### Information We Collect
-When you opt in to receive SMS messages from Lawn Masters Academy, we collect the following information through our opt-in form:
+When you opt in to receive SMS messages from Lawn Masters Academy, we collect the following information through our opt-in or waiting list form:
 - Phone number (required for messaging)
 - First and last name (used for personalized messaging)
 - Email address (optional, for account communications)
 - Any additional information you voluntarily provide on the opt-in form
 
-This information is collected solely to deliver the SMS messages you have consented to receive and to maintain a record of your consent. We retain this information for as long as you remain opted in, plus a reasonable period afterward to respond to support requests or comply with legal record-keeping requirements.
+This information is collected solely to deliver the SMS messages you have consented to receive (waiting list updates, launch announcements when available, inquiry follow-ups, and shop/merch reminders where applicable) and to maintain a record of your consent. We retain this information for as long as you remain opted in, plus a reasonable period afterward to respond to support requests or comply with legal record-keeping requirements.
 
 ### Data Security
 We protect user information through the following measures:
@@ -67,7 +81,7 @@ For privacy questions related to our SMS program, contact us at support@lawnmast
 Add section header: **SMS Messaging Terms**
 
 ### Clause 1 — Business Identity / Program Description
-**Small Ideas LLC DBA Lawn Masters Academy SMS Alerts Program** — promotional offers, course updates, cart reminders, account notifications, and occasional marketing communications.
+**Small Ideas LLC DBA Lawn Masters Academy SMS Alerts Program** — waiting list updates, academy launch announcements (when available), book-a-call and coaching inquiry follow-ups, and shop/merch cart reminders. The academy is not yet launched; these messages do not include course delivery or enrollment funnels.
 
 ### Clause 2 — STOP Opt-Out
 You can cancel the SMS service at any time. Just text "STOP" to the number from which you received messages. After you send the SMS message "STOP" to us, we will send you an SMS message to confirm that you have been unsubscribed. After this, you will no longer receive SMS messages from us. If you want to join again, just sign up as you did the first time and we will start sending SMS messages to you again.
@@ -93,7 +107,7 @@ You must be 18 years of age or older to use this SMS service.
 
 **CONSENT**
 
-Upon purchasing a course, virtual lawn assessment, or on-site assessment from LMA, you consent to receive emails about content updates, promotions, and various other newsletters. Email consent is separate from SMS consent. To receive text messages, you must separately opt in by checking the SMS consent box on our opt-in form at https://lawnmastersacademy.com/optin. SMS consent is not required to purchase any product or service.
+By joining our waiting list or submitting an inquiry, you may consent to receive emails about launch updates and academy news. Email consent is separate from SMS consent. To receive text messages, you must separately opt in by checking the SMS consent box on our opt-in form at https://lawnmastersacademy.com/optin. SMS consent is not required to join the waiting list or submit an inquiry. The academy is not yet launched; no course content or enrollment funnels will be sent via SMS or email until launch.
 
 - Copyright: **© 2026 Lawn Masters Academy**
 
@@ -105,3 +119,4 @@ Upon purchasing a course, virtual lawn assessment, or on-site assessment from LM
 - Opt-in: https://lawnmastersacademy.com/optin
 
 **Do NOT submit campaign until all three pages verified PASS.**
+**Do NOT enable waitlist blast automations.**

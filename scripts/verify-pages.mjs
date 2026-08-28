@@ -7,6 +7,8 @@ const checks = {
     { name: 'Small Ideas LLC DBA', pattern: /Small Ideas LLC/i },
     { name: 'Message frequency varies', pattern: /frequency varies/i },
     { name: 'Msg data rates', pattern: /data rates may apply/i },
+    { name: 'Waitlist/launch messaging (not course delivery)', pattern: /waiting list|launch announcement|not yet launched|academy is not/i },
+    { name: 'No course funnel implication', pattern: /course delivery|enrollment funnel|enroll now/i, invert: true },
     { name: 'SMS checkbox optional (not required)', pattern: /aria-required="true".*terms_and_conditions|data-required="true".*terms_and_conditions/, invert: true },
   ],
   privacy: [
@@ -24,7 +26,8 @@ const checks = {
     { name: 'Age Restriction 18+', pattern: /18 years/i },
     { name: 'No FTFM typo', pattern: /FTFM/, invert: true },
     { name: 'Copyright 2026', pattern: /©\s*2026|2026 Lawn Masters/i },
-    { name: 'Email vs SMS consent separation', pattern: /SMS consent is not required/i },
+    { name: 'Email vs SMS consent separation', pattern: /SMS consent is not required|waiting list or submit/i },
+    { name: 'Academy not launched disclaimer', pattern: /not yet launched|no course content/i },
   ],
 };
 
