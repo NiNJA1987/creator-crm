@@ -16,5 +16,8 @@
   "type": "commonjs",
   "dependencies": {
     "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
   }
 }
